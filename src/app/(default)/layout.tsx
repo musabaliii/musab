@@ -1,0 +1,14 @@
+import type { ReactNode } from "react";
+import "../globals.css";
+
+export default function DefaultRootLayout({
+  children,
+}: {
+  children: ReactNode;
+}) {
+  return (
+    <html lang="ar" dir="rtl" suppressHydrationWarning>
+      <body>{children}</body>
+    </html>
+  );
+}

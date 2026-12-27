@@ -1,0 +1,8 @@
+node_modules
+.next
+data
+.env
+.env.local
+*.log
+.git
+DEPLOY_HOSTKOALA_AR.md

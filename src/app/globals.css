@@ -1,0 +1,255 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+:root {
+  --bg: #eef2f1;
+  --bg-gradient: radial-gradient(circle at 20% 0%, #f8faf9 0%, #eef2f1 55%, #e6ecea 100%);
+  --shell: #f8faf9;
+  --surface: #ffffff;
+  --surface-glass: rgba(255, 255, 255, 0.86);
+  --surface-elevated: #f2f5f4;
+  --border: rgba(15, 23, 42, 0.08);
+  --text-primary: #111315;
+  --text-secondary: #475569;
+  --text-muted: #64748b;
+  --accent-light: #0f766e;
+  --accent-dark: #2dd4bf;
+  --secondary-light: #b45309;
+  --secondary-dark: #f59e0b;
+  --accent: var(--accent-light);
+  --accent-secondary: var(--secondary-light);
+  --card-radius: 1.375rem;
+  --base-font-size: 16px;
+}
+
+.dark {
+  --bg: #0b0d10;
+  --bg-gradient: radial-gradient(circle at 20% 0%, #151921 0%, #0d1014 55%, #090b0e 100%);
+  --shell: #12161c;
+  --surface: #171c24;
+  --surface-glass: rgba(23, 28, 36, 0.86);
+  --surface-elevated: #1e2530;
+  --border: rgba(255, 255, 255, 0.09);
+  --text-primary: #f4f6f8;
+  --text-secondary: #b0b8c5;
+  --text-muted: #8490a3;
+  --accent: var(--accent-dark);
+  --accent-secondary: var(--secondary-dark);
+}
+
+@theme inline {
+  --font-sans: var(--font-ibm-plex-sans), var(--font-ibm-plex-arabic), system-ui, sans-serif;
+  --font-arabic: var(--font-ibm-plex-arabic), var(--font-ibm-plex-sans), system-ui, sans-serif;
+}
+
+html {
+  scroll-behavior: smooth;
+  background-color: var(--bg);
+  color: var(--text-primary);
+  font-size: var(--base-font-size);
+}
+
+body {
+  background: var(--bg-gradient);
+  background-attachment: fixed;
+  color: var(--text-primary);
+  font-feature-settings: "kern" 1, "liga" 1;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  transition: background-color 0.25s ease, color 0.25s ease;
+}
+
+html[lang="ar"] body {
+  font-family: var(--font-ibm-plex-arabic), system-ui, sans-serif;
+  letter-spacing: 0 !important;
+}
+
+html[lang="en"] body {
+  font-family: var(--font-ibm-plex-sans), system-ui, sans-serif;
+}
+
+::selection {
+  background-color: color-mix(in srgb, var(--accent) 22%, transparent);
+  color: var(--text-primary);
+}
+
+/* Gablewick-inspired Airy Shell & Glass Cards */
+.md-shell {
+  background: var(--shell);
+  box-shadow:
+    0 32px 80px -28px rgba(15, 23, 42, 0.16),
+    0 2px 12px rgba(15, 23, 42, 0.04),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.72);
+}
+
+.dark .md-shell {
+  box-shadow:
+    0 32px 80px -24px rgba(0, 0, 0, 0.65),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.07);
+}
+
+.md-glass {
+  background: var(--surface-glass);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  box-shadow:
+    0 18px 40px -18px rgba(15, 23, 42, 0.14),
+    0 1px 0 rgba(255, 255, 255, 0.7) inset,
+    0 0 0 1px var(--border);
+}
+
+.dark .md-glass {
+  box-shadow:
+    0 18px 40px -16px rgba(0, 0, 0, 0.55),
+    0 1px 0 rgba(255, 255, 255, 0.06) inset,
+    0 0 0 1px var(--border);
+}
+
+.themed-card {
+  border-radius: var(--card-radius);
+  box-shadow:
+    0 12px 32px -18px rgba(15, 23, 42, 0.11),
+    0 0 0 1px var(--border);
+}
+
+.dark .themed-card {
+  box-shadow:
+    0 14px 36px -18px rgba(0, 0, 0, 0.5),
+    0 0 0 1px var(--border);
+}
+
+.md-pin {
+  background: rgba(17, 19, 21, 0.92);
+  color: #ffffff;
+  backdrop-filter: blur(12px);
+  box-shadow: 0 16px 32px -12px rgba(15, 23, 42, 0.36);
+}
+
+.dark .md-pin {
+  background: rgba(255, 255, 255, 0.95);
+  color: #111315;
+}
+
+.md-pin-light {
+  background: var(--surface-glass);
+  color: var(--text-primary);
+  backdrop-filter: blur(12px);
+  box-shadow:
+    0 12px 24px -12px rgba(15, 23, 42, 0.2),
+    0 0 0 1px var(--border);
+}
+
+/* Soft Hero Fades */
+.md-hero-fade-ltr {
+  background: linear-gradient(
+    90deg,
+    var(--shell) 0%,
+    color-mix(in srgb, var(--shell) 95%, transparent) 28%,
+    color-mix(in srgb, var(--shell) 68%, transparent) 52%,
+    color-mix(in srgb, var(--shell) 14%, transparent) 80%,
+    transparent 100%
+  );
+}
+
+.md-hero-fade-rtl {
+  background: linear-gradient(
+    270deg,
+    var(--shell) 0%,
+    color-mix(in srgb, var(--shell) 95%, transparent) 28%,
+    color-mix(in srgb, var(--shell) 68%, transparent) 52%,
+    color-mix(in srgb, var(--shell) 14%, transparent) 80%,
+    transparent 100%
+  );
+}
+
+.md-hero-fade-bottom {
+  background: linear-gradient(
+    0deg,
+    var(--shell) 0%,
+    color-mix(in srgb, var(--shell) 65%, transparent) 16%,
+    transparent 42%
+  );
+}
+
+@keyframes md-float {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-4px);
+  }
+}
+
+.md-float {
+  animation: md-float 5.5s ease-in-out infinite;
+}
+
+.md-float-delayed {
+  animation: md-float 6.4s ease-in-out 0.9s infinite;
+}
+
+@keyframes md-rise {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.md-rise {
+  animation: md-rise 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.article-prose p {
+  color: var(--text-secondary);
+  line-height: 1.95;
+}
+
+html[lang="en"] .article-prose p {
+  line-height: 1.85;
+}
+
+.article-prose h2 {
+  scroll-margin-top: 6rem;
+}
+
+/* Articles Ticker Marquee */
+@keyframes ticker-ltr {
+  0% {
+    transform: translateX(0);
+  }
+  100% {
+    transform: translateX(-50%);
+  }
+}
+
+@keyframes ticker-rtl {
+  0% {
+    transform: translateX(0);
+  }
+  100% {
+    transform: translateX(50%);
+  }
+}
+
+.ticker-track-ltr {
+  display: flex;
+  width: max-content;
+  animation: ticker-ltr var(--ticker-duration, 36s) linear infinite;
+}
+
+.ticker-track-rtl {
+  display: flex;
+  width: max-content;
+  animation: ticker-rtl var(--ticker-duration, 36s) linear infinite;
+}
+
+.ticker-viewport:hover .ticker-track-ltr,
+.ticker-viewport:hover .ticker-track-rtl {
+  animation-play-state: paused;
+}

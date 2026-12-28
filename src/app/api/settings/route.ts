@@ -4,12 +4,20 @@ import { isValidEmail, isValidHexColor } from "@/lib/security";
 import { readDb, writeDb } from "@/lib/serverStore";
 import type {
   FontScalePreset,
+  LayoutMode,
   RadiusPreset,
   SiteSettings,
   SiteStyleId,
   ThemePresetId,
   TickerSpeed,
 } from "@/lib/types";
+
+const VALID_LAYOUTS: LayoutMode[] = [
+  "glass-showcase",
+  "magazine-broadsheet",
+  "minimal-stream",
+  "bento-mosaic",
+];
 
 const VALID_STYLES: SiteStyleId[] = [
   "porcelain",
@@ -73,6 +81,9 @@ export async function PATCH(req: NextRequest) {
       contactEmail: isValidEmail(patch.contactEmail)
         ? patch.contactEmail.trim()
         : cur.contactEmail,
+      layoutMode: VALID_LAYOUTS.includes(patch.layoutMode as LayoutMode)
+        ? (patch.layoutMode as LayoutMode)
+        : cur.layoutMode ?? "glass-showcase",
       siteStyle: VALID_STYLES.includes(patch.siteStyle as SiteStyleId)
         ? (patch.siteStyle as SiteStyleId)
         : cur.siteStyle ?? "porcelain",

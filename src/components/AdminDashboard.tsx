@@ -5,10 +5,12 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { formatDate, getCategoryLabel, type Lang } from "@/lib/i18n";
 import {
+  LAYOUT_MODES,
   SITE_STYLES,
   THEME_PRESETS,
   type ContactMessage,
   type FontScalePreset,
+  type LayoutMode,
   type PublicUser,
   type RadiusPreset,
   type SiteSettings,
@@ -258,6 +260,28 @@ export function AdminDashboard({
       setArticles((prev) => prev.filter((a) => a.slug !== slug));
       router.refresh();
     }
+  };
+
+  const applyLayoutMode = (mode: LayoutMode) => {
+    const opt = LAYOUT_MODES.find((l) => l.id === mode);
+    const st = opt ? SITE_STYLES.find((s) => s.id === opt.suggestedStyle) : null;
+    const next: SiteSettings = {
+      ...draftSettings,
+      layoutMode: mode,
+      ...(st
+        ? {
+            siteStyle: st.id,
+            accentLight: st.accentLight,
+            accentDark: st.accentDark,
+            secondaryLight: st.secondaryLight,
+            secondaryDark: st.secondaryDark,
+            radiusPreset: st.radiusPreset,
+          }
+        : {}),
+    };
+    setDraftSettings(next);
+    applySettings(next);
+    setStylesSaved(false);
   };
 
   const applySiteStyle = (styleId: SiteStyleId) => {
@@ -529,10 +553,94 @@ export function AdminDashboard({
             ))}
           </div>
         ) : tab === "styles" ? (
-          <div className="themed-card mt-8 space-y-6 bg-[var(--surface)] p-6 sm:p-8">
+          <div className="themed-card mt-8 space-y-7 bg-[var(--surface)] p-6 sm:p-8">
+            {/* 1. Radical Full-Site Architecture Switcher */}
             <div>
               <h2 className="text-lg font-semibold text-[var(--text-primary)]">
-                {isAr ? "ستايلات الموقع الكاملة (معاينة فورية)" : "Full Site Styles (Live Preview)"}
+                {isAr ? "تصميم وهيكل الموقع الكامل (تغيير جذري)" : "Full Site Layout Architecture"}
+              </h2>
+              <p className="mt-1 text-xs text-[var(--text-secondary)]">
+                {isAr
+                  ? "يغيّر الترويسة، الصفحة الرئيسية، طريقة عرض المقالات، والهوية البصرية بالكامل. اضغط للمعاينة الفورية ثم احفظ لتثبيته."
+                  : "Radically changes the header, homepage hero, and article structure. Click to preview live, then save."}
+              </p>
+
+              <div className="mt-4 grid gap-3.5 sm:grid-cols-2 lg:grid-cols-4">
+                {LAYOUT_MODES.map((lay) => {
+                  const active = (draftSettings.layoutMode ?? "glass-showcase") === lay.id;
+                  return (
+                    <button
+                      key={lay.id}
+                      type="button"
+                      onClick={() => applyLayoutMode(lay.id)}
+                      className={`flex flex-col rounded-2xl border p-4 text-start transition-all ${
+                        active
+                          ? "border-[var(--accent)] bg-[var(--accent)]/8 ring-2 ring-[var(--accent)]/30"
+                          : "border-[var(--border)] bg-[var(--bg)] hover:border-[var(--text-muted)]"
+                      }`}
+                    >
+                      {/* Miniature Wireframe Diagram */}
+                      <div className="mb-3 h-20 w-full rounded-xl border border-[var(--border)] bg-[var(--surface)] p-2">
+                        {lay.id === "glass-showcase" && (
+                          <div className="flex h-full flex-col gap-1.5">
+                            <div className="mx-auto h-2 w-2/3 rounded-full bg-[var(--text-primary)]/80" />
+                            <div className="grid flex-1 grid-cols-3 gap-1.5">
+                              <div className="col-span-2 rounded-lg bg-[var(--accent)]/20" />
+                              <div className="rounded-lg bg-[var(--surface-elevated)]" />
+                            </div>
+                          </div>
+                        )}
+                        {lay.id === "magazine-broadsheet" && (
+                          <div className="flex h-full flex-col gap-1.5">
+                            <div className="mx-auto h-2.5 w-1/2 border-b border-[var(--text-primary)] bg-[var(--text-primary)]/70" />
+                            <div className="grid flex-1 grid-cols-3 divide-x divide-[var(--border)]">
+                              <div className="col-span-2 bg-[var(--accent)]/15" />
+                              <div className="space-y-1 ps-1">
+                                <div className="h-2 bg-[var(--text-muted)]/30" />
+                                <div className="h-2 bg-[var(--text-muted)]/30" />
+                              </div>
+                            </div>
+                          </div>
+                        )}
+                        {lay.id === "minimal-stream" && (
+                          <div className="mx-auto flex h-full w-2/3 flex-col gap-1.5">
+                            <div className="h-1.5 w-1/2 bg-[var(--text-primary)]/70" />
+                            <div className="h-3 border-b border-[var(--border)] bg-[var(--accent)]/15" />
+                            <div className="h-3 border-b border-[var(--border)] bg-[var(--surface-elevated)]" />
+                            <div className="h-3 bg-[var(--surface-elevated)]" />
+                          </div>
+                        )}
+                        {lay.id === "bento-mosaic" && (
+                          <div className="grid h-full grid-cols-3 grid-rows-2 gap-1">
+                            <div className="col-span-2 row-span-2 rounded-md bg-[var(--accent)]/25" />
+                            <div className="rounded-md bg-[var(--text-primary)]/20" />
+                            <div className="rounded-md bg-[var(--surface-elevated)]" />
+                          </div>
+                        )}
+                      </div>
+
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="text-xs font-bold text-[var(--text-primary)]">
+                          {lay.name[lang]}
+                        </span>
+                        {active && (
+                          <span className="rounded-full bg-[var(--accent)] px-2 py-0.5 text-[10px] font-semibold text-white">
+                            {isAr ? "نشط" : "Active"}
+                          </span>
+                        )}
+                      </div>
+                      <p className="mt-1 text-[11px] leading-relaxed text-[var(--text-secondary)]">
+                        {lay.description[lang]}
+                      </p>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+
+            <div className="border-t border-[var(--border)] pt-6">
+              <h2 className="text-lg font-semibold text-[var(--text-primary)]">
+                {isAr ? "ستايلات الألوان والخلفيات" : "Color & Background Moods"}
               </h2>
               <p className="mt-1 text-xs text-[var(--text-secondary)]">
                 {isAr

@@ -23,6 +23,7 @@ const SiteSettingsContext = createContext<SiteSettingsContextValue | null>(null)
 
 function applyCssVars(s: SiteSettings) {
   const root = document.documentElement;
+  root.setAttribute("data-layout", s.layoutMode ?? "glass-showcase");
   root.setAttribute("data-style", s.siteStyle ?? "porcelain");
   root.style.setProperty("--accent-light", s.accentLight);
   root.style.setProperty("--accent-dark", s.accentDark);

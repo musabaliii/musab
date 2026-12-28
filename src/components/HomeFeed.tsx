@@ -12,7 +12,9 @@ import {
   type CategoryId,
   type Lang,
 } from "@/lib/i18n";
+import { useSiteSettings } from "@/components/SiteSettingsProvider";
 import { ArticleCard } from "@/components/ArticleCard";
+import { Avatar } from "@/components/Avatar";
 import {
   ArrowLeftIcon,
   ArrowRightIcon,
@@ -56,6 +58,9 @@ export function HomeFeed({
 }) {
   const dict = getDictionary(lang);
   const isAr = lang === "ar";
+  const { settings } = useSiteSettings();
+  const layoutMode = settings.layoutMode ?? "glass-showcase";
+
   const [selectedCategory, setSelectedCategory] = useState<CategoryId>("all");
   const [prompt, setPrompt] = useState("");
   const [promptResults, setPromptResults] = useState<StoredArticle[] | null>(null);
@@ -130,11 +135,364 @@ export function HomeFeed({
     setPromptResults(matches);
   };
 
+  // ==================== LAYOUT 2: CLASSIC MAGAZINE BROADSHEET ====================
+  if (layoutMode === "magazine-broadsheet") {
+    return (
+      <div className="mx-auto max-w-6xl px-4 py-8 sm:px-8 sm:py-12">
+        {/* Top Broadsheet Split: Giant Cover Story + Vertical "In This Issue" Column */}
+        {featured && (
+          <section className="grid gap-8 border-b-2 border-[var(--text-primary)] pb-10 lg:grid-cols-12">
+            <div className="lg:col-span-8 lg:border-e lg:border-[var(--border)] lg:pe-8">
+              <div className="mb-3 flex items-center gap-3 text-xs font-semibold uppercase text-[var(--accent)]">
+                <span>{dict.home.featuredBadge}</span>
+                <span>·</span>
+                <span>{getCategoryLabel(featured.category, lang)}</span>
+                <span>·</span>
+                <time dateTime={featured.publishedAt}>
+                  {formatDate(featured.publishedAt, lang)}
+                </time>
+              </div>
+              <Link href={`/${lang}/articles/${featured.slug}`}>
+                <h1 className="text-3xl font-bold leading-[1.15] text-[var(--text-primary)] transition hover:text-[var(--accent)] sm:text-5xl">
+                  {featured.title[lang]}
+                </h1>
+              </Link>
+              <p className="mt-4 text-base leading-relaxed text-[var(--text-secondary)] sm:text-lg">
+                {featured.subtitle[lang]}
+              </p>
+
+              <Link href={`/${lang}/articles/${featured.slug}`} className="mt-6 block overflow-hidden border border-[var(--border)]">
+                <img
+                  src={featured.coverImage}
+                  alt={featured.coverAlt[lang]}
+                  className="aspect-[16/9] w-full object-cover transition duration-500 hover:scale-[1.02]"
+                />
+              </Link>
+
+              <div className="mt-5 flex flex-wrap items-center justify-between gap-4">
+                <div className="flex items-center gap-2.5 text-xs">
+                  <Avatar
+                    avatarUrl={(featured.authorSnapshot ?? getAuthor(featured.authorId)).avatarUrl}
+                    initials={(featured.authorSnapshot ?? getAuthor(featured.authorId)).initials}
+                    accent={(featured.authorSnapshot ?? getAuthor(featured.authorId)).accent}
+                    alt={featured.title[lang]}
+                    className="h-8 w-8 text-[10px]"
+                  />
+                  <span className="font-semibold text-[var(--text-primary)]">
+                    {(featured.authorSnapshot ?? getAuthor(featured.authorId)).name[lang]}
+                  </span>
+                  <span className="text-[var(--text-muted)]">· {featured.readingTime} {dict.home.minRead}</span>
+                </div>
+                <Link
+                  href={`/${lang}/articles/${featured.slug}`}
+                  className="inline-flex items-center gap-2 border border-[var(--text-primary)] px-5 py-2 text-xs font-semibold text-[var(--text-primary)] transition hover:bg-[var(--text-primary)] hover:text-[var(--bg)]"
+                >
+                  <span>{dict.home.readArticle}</span>
+                  <DirectionArrow className="h-3.5 w-3.5" />
+                </Link>
+              </div>
+            </div>
+
+            {/* Right Column: Broadsheet Index */}
+            <aside className="flex flex-col justify-between lg:col-span-4">
+              <div>
+                <h2 className="border-b border-[var(--text-primary)] pb-2 text-xs font-bold tracking-wider uppercase text-[var(--text-primary)]">
+                  {isAr ? "في هذا العدد" : "In This Issue"}
+                </h2>
+                <div className="divide-y divide-[var(--border)]">
+                  {articles.slice(0, 5).map((item, idx) => (
+                    <Link
+                      key={item.slug}
+                      href={`/${lang}/articles/${item.slug}`}
+                      className="group block py-4"
+                    >
+                      <span className="text-[11px] font-bold text-[var(--accent)]">
+                        0{idx + 1} · {getCategoryLabel(item.category, lang)}
+                      </span>
+                      <h3 className="mt-1 text-base font-semibold leading-snug text-[var(--text-primary)] group-hover:text-[var(--accent)]">
+                        {item.title[lang]}
+                      </h3>
+                      <p className="mt-1 text-xs text-[var(--text-muted)]">
+                        {(item.authorSnapshot ?? getAuthor(item.authorId)).name[lang]} · {item.readingTime} {dict.home.minRead}
+                      </p>
+                    </Link>
+                  ))}
+                </div>
+              </div>
+
+              <Link
+                href={`/${lang}/write`}
+                className="mt-6 flex items-center justify-center gap-2 bg-[var(--text-primary)] py-3 text-xs font-semibold text-[var(--bg)] hover:bg-[var(--accent)] hover:text-white"
+              >
+                <PenIcon className="h-3.5 w-3.5" />
+                <span>{isAr ? "ساهم بمقال في العدد القادم" : "Submit an Essay"}</span>
+              </Link>
+            </aside>
+          </section>
+        )}
+
+        {/* Newspaper Column Grid */}
+        <section className="pt-10">
+          <div className="mb-6 flex flex-wrap items-center justify-between gap-4 border-b border-[var(--border)] pb-4">
+            <h2 className="text-xl font-bold text-[var(--text-primary)]">
+              {dict.home.latestHeading}
+            </h2>
+            <div className="flex flex-wrap gap-2">
+              {categories.map((cat) => (
+                <button
+                  key={cat.id}
+                  type="button"
+                  onClick={() => setSelectedCategory(cat.id)}
+                  className={`border px-3 py-1 text-xs font-semibold transition ${
+                    selectedCategory === cat.id
+                      ? "border-[var(--text-primary)] bg-[var(--text-primary)] text-[var(--bg)]"
+                      : "border-[var(--border)] text-[var(--text-secondary)] hover:border-[var(--text-primary)]"
+                  }`}
+                >
+                  {cat[lang]}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <div className="grid gap-8 sm:grid-cols-2 lg:grid-cols-3">
+            {filteredArticles.map((article) => (
+              <ArticleCard key={article.slug} article={article} lang={lang} />
+            ))}
+          </div>
+        </section>
+      </div>
+    );
+  }
+
+  // ==================== LAYOUT 3: MINIMAL READING STREAM ====================
+  if (layoutMode === "minimal-stream") {
+    return (
+      <div className="mx-auto max-w-3xl px-5 py-12 sm:py-16">
+        <header className="border-b border-[var(--border)] pb-10">
+          <p className="text-xs font-semibold text-[var(--accent)]">
+            {dict.home.editionLabel}
+          </p>
+          <h1 className="mt-3 text-3xl font-bold leading-tight text-[var(--text-primary)] sm:text-5xl">
+            {dict.home.heroHeadline}
+          </h1>
+          <p className="mt-4 text-base leading-relaxed text-[var(--text-secondary)]">
+            {dict.home.heroSubtitle}
+          </p>
+
+          <div className="mt-6 flex flex-wrap items-center gap-2">
+            {categories.map((cat) => (
+              <button
+                key={cat.id}
+                type="button"
+                onClick={() => setSelectedCategory(cat.id)}
+                className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition ${
+                  selectedCategory === cat.id
+                    ? "bg-[var(--text-primary)] text-[var(--bg)]"
+                    : "bg-[var(--surface)] text-[var(--text-secondary)] ring-1 ring-[var(--border)]"
+                }`}
+              >
+                {cat[lang]}
+              </button>
+            ))}
+          </div>
+        </header>
+
+        {/* Clean Single-Column Editorial Stream */}
+        <div className="divide-y divide-[var(--border)]">
+          {filteredArticles.map((article) => {
+            const author = article.authorSnapshot ?? getAuthor(article.authorId);
+            return (
+              <article key={article.slug} className="group py-8">
+                <div className="flex items-center gap-2.5 text-xs text-[var(--text-muted)]">
+                  <Avatar
+                    avatarUrl={author.avatarUrl}
+                    initials={author.initials}
+                    accent={author.accent}
+                    alt={author.name[lang]}
+                    className="h-6 w-6 text-[10px]"
+                  />
+                  <span className="font-semibold text-[var(--text-primary)]">
+                    {author.name[lang]}
+                  </span>
+                  <span>·</span>
+                  <span className="font-semibold text-[var(--accent)]">
+                    {getCategoryLabel(article.category, lang)}
+                  </span>
+                  <span>·</span>
+                  <time dateTime={article.publishedAt}>
+                    {formatDate(article.publishedAt, lang)}
+                  </time>
+                </div>
+
+                <div className="mt-3 grid gap-5 sm:grid-cols-12 sm:items-center">
+                  <div className="sm:col-span-8">
+                    <Link href={`/${lang}/articles/${article.slug}`}>
+                      <h2 className="text-xl font-bold leading-snug text-[var(--text-primary)] transition group-hover:text-[var(--accent)] sm:text-2xl">
+                        {article.title[lang]}
+                      </h2>
+                    </Link>
+                    <p className="mt-2 line-clamp-2 text-sm leading-relaxed text-[var(--text-secondary)]">
+                      {article.excerpt[lang]}
+                    </p>
+                    <div className="mt-3 flex items-center gap-3 text-xs text-[var(--text-muted)]">
+                      <span>{article.readingTime} {dict.home.minRead}</span>
+                      <span>·</span>
+                      <span>{article.views.toLocaleString("en-US")} {dict.home.views}</span>
+                    </div>
+                  </div>
+                  <Link
+                    href={`/${lang}/articles/${article.slug}`}
+                    className="overflow-hidden rounded-xl border border-[var(--border)] sm:col-span-4"
+                  >
+                    <img
+                      src={article.coverImage}
+                      alt={article.coverAlt[lang]}
+                      className="aspect-[16/10] w-full object-cover transition duration-500 group-hover:scale-105"
+                    />
+                  </Link>
+                </div>
+              </article>
+            );
+          })}
+        </div>
+      </div>
+    );
+  }
+
+  // ==================== LAYOUT 4: BENTO MOSAIC ====================
+  if (layoutMode === "bento-mosaic") {
+    return (
+      <div className="mx-auto max-w-[1280px] px-3 py-6 sm:px-6">
+        {/* Asymmetric Bento Hero Grid */}
+        <section className="grid gap-4 lg:grid-cols-12">
+          {/* Big 2x2 Cover Tile */}
+          {featured && (
+            <Link
+              href={`/${lang}/articles/${featured.slug}`}
+              className="group relative flex min-h-[380px] flex-col justify-end overflow-hidden rounded-3xl border border-[var(--border)] bg-[var(--surface)] p-6 sm:p-9 lg:col-span-7 lg:row-span-2"
+            >
+              <img
+                src={featured.coverImage}
+                alt={featured.coverAlt[lang]}
+                className="absolute inset-0 h-full w-full object-cover transition duration-700 group-hover:scale-105"
+              />
+              <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/40 to-transparent" />
+              <div className="relative z-10 text-white">
+                <span className="inline-block rounded-xl bg-[var(--accent)] px-3 py-1 text-[11px] font-semibold">
+                  {dict.home.featuredBadge} · {getCategoryLabel(featured.category, lang)}
+                </span>
+                <h1 className="mt-3 text-2xl font-bold leading-tight sm:text-4xl">
+                  {featured.title[lang]}
+                </h1>
+                <p className="mt-2 line-clamp-2 max-w-xl text-sm text-white/80">
+                  {featured.excerpt[lang]}
+                </p>
+              </div>
+            </Link>
+          )}
+
+          {/* Top-Right Stat & Action Bento Tiles */}
+          <div className="grid grid-cols-2 gap-4 lg:col-span-5">
+            <div className="flex flex-col justify-between rounded-3xl border border-[var(--border)] bg-[var(--surface)] p-5">
+              <span className="text-xs font-semibold text-[var(--accent)]">
+                {isAr ? "إجمالي القراءات" : "Total Reads"}
+              </span>
+              <p className="mt-3 text-3xl font-bold text-[var(--text-primary)]">
+                {(totalViews / 1000).toFixed(1)}K
+              </p>
+              <span className="mt-1 text-[11px] text-[var(--text-muted)]">
+                {articles.length} {isAr ? "مقالًا منشورًا" : "published"}
+              </span>
+            </div>
+
+            <Link
+              href={`/${lang}/write`}
+              className="flex flex-col justify-between rounded-3xl bg-[var(--accent)] p-5 text-white transition hover:opacity-95"
+            >
+              <PenIcon className="h-6 w-6" />
+              <div>
+                <p className="text-base font-bold">
+                  {isAr ? "اكتب مقالة" : "Write Essay"}
+                </p>
+                <p className="mt-0.5 text-[11px] text-white/80">
+                  {isAr ? "شارك أفكارك الآن" : "Publish to Midar"}
+                </p>
+              </div>
+            </Link>
+          </div>
+
+          {/* Bottom-Right Secondary Bento Tile */}
+          {secondaryPick && (
+            <Link
+              href={`/${lang}/articles/${secondaryPick.slug}`}
+              className="group flex flex-col justify-between rounded-3xl border border-[var(--border)] bg-[var(--surface)] p-5 transition hover:border-[var(--accent)] lg:col-span-5"
+            >
+              <div className="flex items-center justify-between text-xs">
+                <span className="font-semibold text-[var(--accent)]">
+                  {dict.home.editorPicks}
+                </span>
+                <span className="text-[var(--text-muted)]">
+                  {secondaryPick.readingTime} {dict.home.minRead}
+                </span>
+              </div>
+              <div className="mt-3 flex items-center gap-4">
+                <img
+                  src={secondaryPick.coverImage}
+                  alt={secondaryPick.coverAlt[lang]}
+                  className="h-20 w-24 shrink-0 rounded-2xl object-cover"
+                />
+                <div className="min-w-0">
+                  <h2 className="line-clamp-2 text-base font-bold text-[var(--text-primary)] group-hover:text-[var(--accent)]">
+                    {secondaryPick.title[lang]}
+                  </h2>
+                  <p className="mt-1 line-clamp-1 text-xs text-[var(--text-muted)]">
+                    {secondaryPick.excerpt[lang]}
+                  </p>
+                </div>
+              </div>
+            </Link>
+          )}
+        </section>
+
+        {/* Category Tiles + Bento Grid */}
+        <section className="mt-8">
+          <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
+            <h2 className="text-xl font-bold text-[var(--text-primary)]">
+              {dict.home.latestHeading}
+            </h2>
+            <div className="flex flex-wrap gap-2">
+              {categories.map((cat) => (
+                <button
+                  key={cat.id}
+                  type="button"
+                  onClick={() => setSelectedCategory(cat.id)}
+                  className={`rounded-xl px-3.5 py-1.5 text-xs font-semibold transition ${
+                    selectedCategory === cat.id
+                      ? "bg-[var(--accent)] text-white"
+                      : "border border-[var(--border)] bg-[var(--surface)] text-[var(--text-secondary)]"
+                  }`}
+                >
+                  {cat[lang]}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            {filteredArticles.map((article) => (
+              <ArticleCard key={article.slug} article={article} lang={lang} />
+            ))}
+          </div>
+        </section>
+      </div>
+    );
+  }
+
+  // ==================== LAYOUT 1 (DEFAULT): FLOATING GLASS SHOWCASE ====================
   return (
     <div className="px-3 pb-10 sm:px-6">
-      {/* ==================== 1. Gablewick-Style Floating Hero Shell ==================== */}
       <section className="md-shell md-rise relative mx-auto max-w-[1280px] overflow-hidden rounded-[28px] px-5 pt-7 pb-7 sm:rounded-[34px] sm:px-10 sm:pt-9 sm:pb-9">
-        {/* Full-bleed cover artwork with soft directional fade */}
         {featured && (
           <div className="pointer-events-none absolute inset-0 overflow-hidden">
             <img
@@ -152,7 +510,6 @@ export function HomeFeed({
         )}
 
         <div className="relative z-10 grid gap-6 lg:grid-cols-12 lg:items-stretch">
-          {/* Start/Main Column: Giant headline, floating pins, KPIs, and AI-style quick prompt */}
           <div className="flex min-h-[500px] flex-col justify-between lg:col-span-8">
             <div className="max-w-xl">
               <div className="inline-flex items-center gap-2 rounded-full bg-[var(--surface-glass)] px-3.5 py-1 text-[11px] font-semibold text-[var(--text-secondary)] ring-1 ring-[var(--border)] backdrop-blur-md">
@@ -175,7 +532,6 @@ export function HomeFeed({
               </p>
             </div>
 
-            {/* Interactive Floating Editorial Callout Pins over the artwork */}
             {featured && (
               <div className="relative my-8 h-48 w-full sm:h-56">
                 <Link
@@ -202,12 +558,14 @@ export function HomeFeed({
                   </div>
                   <div className="flex shrink-0 -space-x-2 rtl:space-x-reverse">
                     {uniqueAuthors.slice(0, 3).map((auth) => (
-                      <span
+                      <Avatar
                         key={auth.id}
-                        className={`flex h-7 w-7 items-center justify-center rounded-full text-[10px] font-semibold ring-2 ring-[#111315] dark:ring-white ${auth.accent}`}
-                      >
-                        {auth.initials}
-                      </span>
+                        avatarUrl={auth.avatarUrl}
+                        initials={auth.initials}
+                        accent={auth.accent}
+                        alt={auth.name[lang]}
+                        className="h-7 w-7 text-[10px] ring-2 ring-[#111315] dark:ring-white"
+                      />
                     ))}
                   </div>
                 </Link>
@@ -224,7 +582,6 @@ export function HomeFeed({
               </div>
             )}
 
-            {/* Bottom Row: Clean KPIs + Floating Search Prompt Pill */}
             <div className="flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
               <div className="flex items-end gap-7 sm:gap-9">
                 <div>
@@ -330,7 +687,6 @@ export function HomeFeed({
             </div>
           </div>
 
-          {/* End Floating Glass Card (mirrors Gablewick's "AI suggests" card) */}
           {secondaryPick && (
             <aside className="lg:col-span-4">
               <div className="md-glass flex h-full flex-col justify-between rounded-[26px] p-5 sm:p-6">
@@ -369,7 +725,6 @@ export function HomeFeed({
                   </Link>
                 </div>
 
-                {/* Quick Action Rows (like Call Henry Cho / Confirm Sunday) */}
                 <div className="mt-5 space-y-2 border-t border-[var(--border)] pt-4">
                   {thirdPick && (
                     <Link
@@ -377,13 +732,13 @@ export function HomeFeed({
                       className="flex items-center justify-between gap-3 rounded-2xl p-2 transition hover:bg-[var(--surface-elevated)]/70"
                     >
                       <div className="flex min-w-0 items-center gap-2.5">
-                        <span
-                          className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-[10px] font-semibold ${
-                            (thirdPick.authorSnapshot ?? getAuthor(thirdPick.authorId)).accent
-                          }`}
-                        >
-                          {(thirdPick.authorSnapshot ?? getAuthor(thirdPick.authorId)).initials}
-                        </span>
+                        <Avatar
+                          avatarUrl={(thirdPick.authorSnapshot ?? getAuthor(thirdPick.authorId)).avatarUrl}
+                          initials={(thirdPick.authorSnapshot ?? getAuthor(thirdPick.authorId)).initials}
+                          accent={(thirdPick.authorSnapshot ?? getAuthor(thirdPick.authorId)).accent}
+                          alt={thirdPick.title[lang]}
+                          className="h-9 w-9 text-[10px]"
+                        />
                         <div className="min-w-0">
                           <p className="truncate text-xs font-semibold text-[var(--text-primary)]">
                             {thirdPick.title[lang]}
@@ -423,7 +778,6 @@ export function HomeFeed({
         </div>
       </section>
 
-      {/* ==================== 2. Filterable Essays Grid ==================== */}
       <section className="mx-auto mt-12 max-w-[1280px] px-1 sm:px-3">
         <div className="flex flex-col justify-between gap-5 md:flex-row md:items-end">
           <div>
@@ -497,7 +851,6 @@ export function HomeFeed({
         </div>
       </section>
 
-      {/* ==================== 3. Interactive Reading Pulse (Gablewick Valuation-Bar Concept) ==================== */}
       {activePulseArticle && (
         <section className="mx-auto mt-14 max-w-[1280px] px-1 sm:px-3">
           <div className="md-shell grid gap-6 rounded-[28px] p-6 sm:rounded-[34px] sm:p-9 lg:grid-cols-12 lg:items-center">

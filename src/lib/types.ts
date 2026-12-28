@@ -82,6 +82,12 @@ export type SiteStyleId =
   | "rose-atelier"
   | "monochrome-swiss";
 
+export type LayoutMode =
+  | "glass-showcase"
+  | "magazine-broadsheet"
+  | "minimal-stream"
+  | "bento-mosaic";
+
 export type RadiusPreset = "sharp" | "rounded" | "soft";
 export type FontScalePreset = "compact" | "comfortable" | "spacious";
 export type TickerSpeed = "slow" | "normal" | "fast";
@@ -93,6 +99,7 @@ export interface SiteSettings {
   contactOwnerName: Record<Lang, string>;
   contactPhone: string;
   contactEmail: string;
+  layoutMode: LayoutMode;
   siteStyle: SiteStyleId;
   themePreset: ThemePresetId;
   accentLight: string;
@@ -177,6 +184,52 @@ export interface SiteStyleOption {
   secondaryDark: string;
   radiusPreset: RadiusPreset;
 }
+
+export interface LayoutModeOption {
+  id: LayoutMode;
+  name: Record<Lang, string>;
+  description: Record<Lang, string>;
+  suggestedStyle: SiteStyleId;
+}
+
+export const LAYOUT_MODES: LayoutModeOption[] = [
+  {
+    id: "glass-showcase",
+    name: { ar: "الواجهة الزجاجية العائمة", en: "Floating Glass Showcase" },
+    description: {
+      ar: "شريط كبسولي عائم وهيرو زجاجي ودبابيس تفاعلية ومؤشر قراءة",
+      en: "Floating capsule nav, frosted hero shell, pins & reading pulse",
+    },
+    suggestedStyle: "porcelain",
+  },
+  {
+    id: "magazine-broadsheet",
+    name: { ar: "المجلة والصحيفة الكلاسيكية", en: "Classic Broadsheet" },
+    description: {
+      ar: "ترويسة صحيفة عريضة، أعمدة تحريرية مقسّمة بخطوط، وعرض مجلة",
+      en: "Classic masthead, editorial columns with crisp dividers & issue index",
+    },
+    suggestedStyle: "editorial-paper",
+  },
+  {
+    id: "minimal-stream",
+    name: { ar: "القراءة الهادئة المركّزة", en: "Minimal Reading Stream" },
+    description: {
+      ar: "عمود واحد مركزي نظيف لقراءة المقالات بتركيز تام دون تشتيت",
+      en: "Clean centered single-column editorial stream for distraction-free reading",
+    },
+    suggestedStyle: "monochrome-swiss",
+  },
+  {
+    id: "bento-mosaic",
+    name: { ar: "شبكة البينتو العصرية", en: "Modern Bento Mosaic" },
+    description: {
+      ar: "تصميم مربعات وبطاقات غير متماثلة مع إحصاءات ومربعات تفاعلية",
+      en: "Asymmetric bento tiles combining cover story, stats & feature blocks",
+    },
+    suggestedStyle: "midnight-gold",
+  },
+];
 
 export const SITE_STYLES: SiteStyleOption[] = [
   {
@@ -275,6 +328,7 @@ export const DEFAULT_SITE_SETTINGS: SiteSettings = {
   },
   contactPhone: "+9647810115060",
   contactEmail: "musab742000@googlemail.com",
+  layoutMode: "glass-showcase",
   siteStyle: "porcelain",
   themePreset: "emerald",
   accentLight: "#0f766e",

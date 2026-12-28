@@ -94,6 +94,7 @@ export default async function LangLayout({
     <html
       lang={lang}
       dir={dir}
+      data-layout={settings.layoutMode ?? "glass-showcase"}
       data-style={settings.siteStyle ?? "porcelain"}
       style={htmlStyle}
       className={`${ibmPlexSans.variable} ${ibmPlexArabic.variable}`}

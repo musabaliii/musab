@@ -617,6 +617,24 @@ export function AdminDashboard({
                             <div className="rounded-md bg-[var(--surface-elevated)]" />
                           </div>
                         )}
+                        {lay.id === "residia-architectural" && (
+                          <div className="flex h-full flex-col gap-1">
+                            <div className="relative flex-1 rounded-md bg-[#171615] p-1">
+                              <div className="h-1.5 w-1/2 rounded-sm bg-[#FAF8F5]/80" />
+                              <div className="mt-auto flex gap-1 pt-3">
+                                <div className="h-1 flex-1 bg-[#D29B5A]" />
+                                <div className="h-1 flex-1 bg-white/30" />
+                                <div className="h-1 flex-1 bg-white/30" />
+                              </div>
+                            </div>
+                            <div className="grid h-5 grid-cols-2 gap-1">
+                              <div className="rounded-sm bg-[#FAF8F5] border border-black/10 p-0.5">
+                                <div className="mt-auto h-1.5 w-full rounded-sm bg-[#D29B5A]/50" />
+                              </div>
+                              <div className="rounded-sm bg-[#171615]" />
+                            </div>
+                          </div>
+                        )}
                       </div>
 
                       <div className="flex items-center justify-between gap-2">

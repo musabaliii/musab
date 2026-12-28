@@ -73,6 +73,136 @@ export function SiteHeader({
   const isActive = (href: string, exact: boolean) =>
     exact ? pathname === href : pathname.startsWith(href);
 
+  // ==================== LAYOUT 5: RESIDIA ARCHITECTURAL FLOATING BAR ====================
+  if (layoutMode === "residia-architectural") {
+    return (
+      <>
+        <header className="sticky top-0 z-40 px-3 pt-3 sm:px-6">
+          <div className="mx-auto flex max-w-[1320px] items-center justify-between gap-4 rounded-2xl border border-black/8 bg-[#FAF8F5]/80 px-4 py-2.5 shadow-[0_8px_32px_rgba(23,22,21,0.08)] backdrop-blur-xl dark:border-white/12 dark:bg-[#171615]/80">
+            {/* Brand Mark: Triple Chevron / Architectural Roofline */}
+            <Link
+              href={`/${lang}`}
+              className="flex shrink-0 items-center gap-2.5 text-[#171615] dark:text-[#FAF8F5]"
+            >
+              <svg viewBox="0 0 28 24" fill="none" className="h-6 w-7 text-[#D29B5A]" aria-hidden="true">
+                <path d="M2 18L14 6L26 18" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
+                <path d="M7 21L14 14L21 21" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
+                <path d="M10 9L14 5L18 9" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" opacity="0.7" />
+              </svg>
+              <span className="text-lg font-bold tracking-tight">
+                {settings.siteName[lang]}
+              </span>
+            </Link>
+
+            {/* Center Links */}
+            <nav className="hidden items-center gap-6 lg:flex">
+              {navLinks.slice(0, 4).map((link) => {
+                const active = isActive(link.href, link.exact);
+                return (
+                  <Link
+                    key={link.href}
+                    href={link.href}
+                    className={`text-sm font-medium transition-colors ${
+                      active
+                        ? "text-[#D29B5A]"
+                        : "text-[#171615]/75 hover:text-[#171615] dark:text-[#FAF8F5]/80 dark:hover:text-white"
+                    }`}
+                  >
+                    {link.label}
+                  </Link>
+                );
+              })}
+            </nav>
+
+            {/* Right Utility + Solid Charcoal Contact CTA */}
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={() => setSearchOpen(true)}
+                aria-label={dict.nav.search}
+                className="flex h-9 w-9 items-center justify-center rounded-xl text-[#171615]/75 transition-colors hover:bg-black/5 dark:text-[#FAF8F5]/80 dark:hover:bg-white/10"
+              >
+                <SearchIcon className="h-4 w-4" />
+              </button>
+              <Link
+                href={switchedHref}
+                className="flex h-9 items-center rounded-xl px-2.5 text-xs font-semibold text-[#171615]/80 transition-colors hover:bg-black/5 dark:text-[#FAF8F5]/80 dark:hover:bg-white/10"
+              >
+                {otherLang.toUpperCase()}
+              </Link>
+              <button
+                type="button"
+                onClick={toggleTheme}
+                aria-label={theme === "dark" ? dict.nav.lightMode : dict.nav.darkMode}
+                className="flex h-9 w-9 items-center justify-center rounded-xl text-[#171615]/75 transition-colors hover:bg-black/5 dark:text-[#FAF8F5]/80 dark:hover:bg-white/10"
+              >
+                {theme === "dark" ? <SunIcon className="h-4 w-4" /> : <MoonIcon className="h-4 w-4" />}
+              </button>
+              {user ? (
+                <Link
+                  href={`/${lang}/dashboard`}
+                  className="hidden items-center gap-1.5 rounded-xl border border-black/10 px-3 py-1.5 text-xs font-semibold text-[#171615] hover:border-[#D29B5A] dark:border-white/15 dark:text-[#FAF8F5] sm:flex"
+                >
+                  <Avatar avatarUrl={user.avatarUrl} initials={user.initials} accent={user.accent} alt={user.name[lang]} className="h-6 w-6 text-[9px]" />
+                  <span>{user.name[lang]}</span>
+                </Link>
+              ) : (
+                <Link
+                  href={`/${lang}/auth`}
+                  className="hidden rounded-xl border border-black/15 px-3 py-2 text-xs font-semibold text-[#171615] transition-colors hover:bg-black/5 dark:border-white/20 dark:text-[#FAF8F5] sm:inline-flex"
+                >
+                  {isAr ? "دخول" : "Sign In"}
+                </Link>
+              )}
+              <Link
+                href={`/${lang}/contact`}
+                className="hidden rounded-xl bg-[#171615] px-4 py-2 text-xs font-semibold text-[#FAF8F5] transition-colors hover:bg-[#D29B5A] hover:text-[#171615] dark:bg-[#D29B5A] dark:text-[#171615] dark:hover:bg-white sm:inline-flex"
+              >
+                {isAr ? "تواصل معنا" : "Contact Us"}
+              </Link>
+              <button
+                type="button"
+                onClick={() => setMenuOpen((prev) => !prev)}
+                aria-label={menuOpen ? dict.nav.closeMenu : dict.nav.openMenu}
+                className="flex h-9 w-9 items-center justify-center rounded-xl text-[#171615] hover:bg-black/5 dark:text-[#FAF8F5] lg:hidden"
+              >
+                {menuOpen ? <CloseIcon className="h-4 w-4" /> : <MenuIcon className="h-4 w-4" />}
+              </button>
+            </div>
+          </div>
+
+          {menuOpen && (
+            <div className="mx-auto mt-2 max-w-[1320px] rounded-2xl border border-black/10 bg-[#FAF8F5]/95 p-4 shadow-xl backdrop-blur-xl dark:border-white/10 dark:bg-[#171615]/95 lg:hidden">
+              <nav className="flex flex-col gap-1">
+                {navLinks.map((link) => (
+                  <Link
+                    key={link.href}
+                    href={link.href}
+                    className={`rounded-xl px-4 py-2.5 text-sm font-medium ${
+                      isActive(link.href, link.exact)
+                        ? "bg-[#171615] text-[#FAF8F5] dark:bg-[#D29B5A] dark:text-[#171615]"
+                        : "text-[#171615]/80 hover:bg-black/5 dark:text-[#FAF8F5]/80"
+                    }`}
+                  >
+                    {link.label}
+                  </Link>
+                ))}
+                <Link
+                  href={user ? `/${lang}/dashboard` : `/${lang}/auth`}
+                  className="mt-1 rounded-xl bg-[#D29B5A] px-4 py-2.5 text-center text-sm font-semibold text-[#171615]"
+                >
+                  {user ? (isAr ? "لوحة تحكمي" : "My Dashboard") : (isAr ? "تسجيل الدخول" : "Sign In")}
+                </Link>
+              </nav>
+            </div>
+          )}
+        </header>
+
+        <SearchModal lang={lang} articles={articles} open={searchOpen} onClose={() => setSearchOpen(false)} />
+      </>
+    );
+  }
+
   // ==================== LAYOUT 2: CLASSIC BROADSHEET MASTHEAD ====================
   if (layoutMode === "magazine-broadsheet") {
     return (

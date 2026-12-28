@@ -86,7 +86,8 @@ export type LayoutMode =
   | "glass-showcase"
   | "magazine-broadsheet"
   | "minimal-stream"
-  | "bento-mosaic";
+  | "bento-mosaic"
+  | "residia-architectural";
 
 export type RadiusPreset = "sharp" | "rounded" | "soft";
 export type FontScalePreset = "compact" | "comfortable" | "spacious";
@@ -228,6 +229,15 @@ export const LAYOUT_MODES: LayoutModeOption[] = [
       en: "Asymmetric bento tiles combining cover story, stats & feature blocks",
     },
     suggestedStyle: "midnight-gold",
+  },
+  {
+    id: "residia-architectural",
+    name: { ar: "المعماري الفاخر (Residia)", en: "Residia Architectural" },
+    description: {
+      ar: "تصميم معماري فاخر: هيرو كامل الشاشة بـ 3 تبويبات، بطاقات بمواصفات بيضاء، وأقسام داكنة بعنبر دافئ",
+      en: "Luxury architectural editorial: full-bleed 3-tab hero, floating white spec cards & charcoal-amber bands",
+    },
+    suggestedStyle: "editorial-paper",
   },
 ];
 

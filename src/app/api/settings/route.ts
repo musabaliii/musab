@@ -17,6 +17,7 @@ const VALID_LAYOUTS: LayoutMode[] = [
   "magazine-broadsheet",
   "minimal-stream",
   "bento-mosaic",
+  "residia-architectural",
 ];
 
 const VALID_STYLES: SiteStyleId[] = [

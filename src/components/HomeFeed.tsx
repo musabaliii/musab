@@ -65,6 +65,8 @@ export function HomeFeed({
   const [prompt, setPrompt] = useState("");
   const [promptResults, setPromptResults] = useState<StoredArticle[] | null>(null);
   const [pulseIndex, setPulseIndex] = useState(0);
+  const [residiaHeroIdx, setResidiaHeroIdx] = useState(0);
+  const [residiaPillarIdx, setResidiaPillarIdx] = useState(0);
 
   const featured = articles.find((a) => a.featured) ?? articles[0];
   const secondaryPick =
@@ -134,6 +136,540 @@ export function HomeFeed({
     });
     setPromptResults(matches);
   };
+
+  // ==================== LAYOUT 5: RESIDIA ARCHITECTURAL EDITORIAL ====================
+  if (layoutMode === "residia-architectural") {
+    const heroSlides = articles.slice(0, 3);
+    const activeHero = heroSlides[residiaHeroIdx] ?? featured;
+    const gridArticles = filteredArticles.slice(0, 4);
+    const listFeatured = filteredArticles[0] ?? featured;
+    const listRows = filteredArticles.slice(1, 4);
+
+    const pillars = [
+      {
+        id: "design",
+        title: isAr ? "العمارة والتصميم المعاصر" : "Architecture & Modern Design",
+        summary: isAr
+          ? "دراسات بصرية في هندسة الواجهات، الحروف العربية، والجماليات المعمارية الهادئة."
+          : "Visual essays on interface architecture, typography, and calm spatial design.",
+        image: "/images/arabic-typography.jpg",
+      },
+      {
+        id: "technology",
+        title: isAr ? "التقنية والبرمجيات الهادئة" : "Technology & Calm Software",
+        summary: isAr
+          ? "مقالات معمقة حول هندسة الأنظمة الحديثة، الذكاء الاصطناعي، وبناء أدوات تحترم التركيز."
+          : "Deep dives into modern systems engineering, AI craft, and human-centered tools.",
+        image: "/images/quiet-software.jpg",
+      },
+      {
+        id: "culture",
+        title: isAr ? "الثقافة والمكتبات الرقمية" : "Culture & Digital Libraries",
+        summary: isAr
+          ? "تأملات في القراءة العميقة، أرشفة المعرفة، وصناعة المحتوى العربي الرصين."
+          : "Reflections on deep reading, knowledge archiving, and thoughtful publishing.",
+        image: "/images/modern-libraries.jpg",
+      },
+      {
+        id: "essays",
+        title: isAr ? "الفكر والكتابة التحريرية" : "Essays & Editorial Craft",
+        summary: isAr
+          ? "مساحة مفتوحة للأفكار المستقلة والكتابات التي تبحث في تقاطع الإنسان والتقنية."
+          : "An open space for independent thought at the intersection of craft and tech.",
+        image: "/images/deep-work-rituals.jpg",
+      },
+    ];
+    const activePillar = pillars[residiaPillarIdx] ?? pillars[0];
+
+    return (
+      <div className="bg-[#FAF8F5] text-[#171615] dark:bg-[#171615] dark:text-[#FAF8F5]">
+        {/* 1. Full-Bleed Architectural Hero with 3-Tab Switcher */}
+        <section className="mx-auto max-w-[1380px] px-3 pt-4 sm:px-6">
+          <div className="relative flex min-h-[78vh] flex-col justify-between overflow-hidden rounded-[28px] bg-[#171615] p-6 text-[#FAF8F5] shadow-2xl sm:p-10 lg:p-14">
+            <img
+              src={activeHero?.coverImage || "/images/hero-architecture.png"}
+              alt={activeHero?.title[lang] || settings.siteName[lang]}
+              className="absolute inset-0 h-full w-full object-cover transition-all duration-700"
+            />
+            <div className="absolute inset-0 bg-gradient-to-t from-[#171615]/95 via-[#171615]/45 to-[#171615]/60" />
+
+            <div className="relative z-10 flex items-center justify-between gap-4">
+              <span className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-3.5 py-1.5 text-[11px] font-medium tracking-wider uppercase backdrop-blur-md">
+                <span className="h-1.5 w-1.5 rounded-full bg-[#D29B5A]" />
+                {settings.siteName[lang]} · {dict.home.editionLabel}
+              </span>
+              <span className="hidden text-xs text-white/75 sm:inline">
+                {settings.designerCredit[lang]}
+              </span>
+            </div>
+
+            <div className="relative z-10 my-auto max-w-4xl py-10">
+              {activeHero && (
+                <>
+                  <h1 className="text-3xl font-bold leading-[1.15] tracking-tight text-white sm:text-5xl lg:text-6xl">
+                    {activeHero.title[lang]}
+                  </h1>
+                  <div className="mt-7 flex flex-col gap-5 sm:flex-row sm:items-center">
+                    <Link
+                      href={`/${lang}/articles/${activeHero.slug}`}
+                      className="inline-flex shrink-0 items-center justify-center gap-2 rounded-xl bg-[#171615] px-6 py-3.5 text-sm font-semibold text-[#FAF8F5] ring-1 ring-white/20 transition-all hover:bg-[#D29B5A] hover:text-[#171615]"
+                    >
+                      <span>{isAr ? "اقرأ المقال الآن" : "Read Featured Essay"}</span>
+                      <DirectionArrow className="h-4 w-4" />
+                    </Link>
+                    <p className="max-w-xl text-sm leading-relaxed text-white/85 sm:text-base">
+                      {activeHero.excerpt[lang]}
+                    </p>
+                  </div>
+                </>
+              )}
+            </div>
+
+            {/* Bottom 3-Tab Project/Article Switcher */}
+            <div className="relative z-10 grid gap-4 border-t border-white/15 pt-5 sm:grid-cols-3">
+              {heroSlides.map((slide, idx) => {
+                const active = idx === residiaHeroIdx;
+                return (
+                  <button
+                    key={slide.slug}
+                    type="button"
+                    onClick={() => setResidiaHeroIdx(idx)}
+                    className={`group text-start transition-opacity ${
+                      active ? "opacity-100" : "opacity-55 hover:opacity-85"
+                    }`}
+                  >
+                    <div className="flex items-center justify-between text-xs font-semibold">
+                      <span className={active ? "text-[#D29B5A]" : "text-white/70"}>
+                        0{idx + 1}
+                      </span>
+                      <span className="text-[11px] text-white/60">
+                        {getCategoryLabel(slide.category, lang)} · {slide.readingTime} {isAr ? "د" : "min"}
+                      </span>
+                    </div>
+                    <p className="mt-1.5 line-clamp-1 text-sm font-medium text-white">
+                      {slide.title[lang]}
+                    </p>
+                    <div className="mt-3 h-[2px] w-full overflow-hidden rounded-full bg-white/15">
+                      <div
+                        className={`h-full transition-all duration-300 ${
+                          active ? "w-full bg-[#D29B5A]" : "w-0 bg-white/50 group-hover:w-1/3"
+                        }`}
+                      />
+                    </div>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        </section>
+
+        {/* 2. About Us / Editorial Vision */}
+        <section className="mx-auto max-w-[1320px] px-4 py-16 sm:px-8 lg:py-24">
+          <div className="grid gap-10 lg:grid-cols-12 lg:items-end">
+            <div className="lg:col-span-7">
+              <span className="text-xs font-semibold tracking-widest text-[#D29B5A] uppercase">
+                {isAr ? "عن منصة مدار" : "About Midar"}
+              </span>
+              <h2 className="mt-3 text-3xl font-bold leading-tight tracking-tight sm:text-4xl lg:text-5xl">
+                {isAr
+                  ? "نصوغ مستقبل القراءة والكتابة العربية بروح معمارية حديثة"
+                  : "CRAFTING THE FUTURE OF MODERN EDITORIAL PUBLISHING"}
+              </h2>
+            </div>
+            <div className="lg:col-span-5">
+              <p className="text-sm leading-relaxed text-[#171615]/75 dark:text-[#FAF8F5]/75 sm:text-base">
+                {settings.siteTagline[lang]}
+              </p>
+            </div>
+          </div>
+
+          <div className="mt-10 grid gap-6 lg:grid-cols-12 lg:items-center">
+            <div className="overflow-hidden rounded-[24px] lg:col-span-7">
+              <img
+                src="/images/digital-minimalism.jpg"
+                alt="Midar Editorial Space"
+                className="h-[320px] w-full object-cover sm:h-[400px]"
+              />
+            </div>
+            <div className="flex flex-col gap-5 lg:col-span-5">
+              <div className="overflow-hidden rounded-[24px]">
+                <img
+                  src="/images/ai-human-craft.jpg"
+                  alt="Editorial Craft"
+                  className="h-[220px] w-full object-cover"
+                />
+              </div>
+              <p className="text-sm leading-relaxed text-[#171615]/80 dark:text-[#FAF8F5]/80">
+                {isAr
+                  ? "منصة مستقلة تجمع بين جماليات التصميم المعماري وعمق المقالة التحريرية، لتمنح الكتّاب والقراء تجربة متوازنة وهادئة."
+                  : "An independent publishing house uniting architectural clarity with deep editorial craft for writers and thoughtful readers."}
+              </p>
+              <div>
+                <Link
+                  href={`/${lang}/about`}
+                  className="inline-flex items-center gap-2 rounded-xl bg-[#171615] px-5 py-3 text-xs font-semibold text-[#FAF8F5] transition-colors hover:bg-[#D29B5A] hover:text-[#171615] dark:bg-[#D29B5A] dark:text-[#171615]"
+                >
+                  <span>{isAr ? "المزيد عن مدار" : "More About Midar"}</span>
+                  <DirectionArrow className="h-4 w-4" />
+                </Link>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* 3. Featured Articles 2x2 Grid with Floating White Spec Panels */}
+        <section className="mx-auto max-w-[1320px] px-4 py-12 sm:px-8 lg:py-20">
+          <div className="mx-auto max-w-2xl text-center">
+            <span className="text-xs font-semibold tracking-widest text-[#D29B5A] uppercase">
+              {isAr ? "إصدارات مختارة" : "Curated Editions"}
+            </span>
+            <h2 className="mt-2 text-3xl font-bold tracking-tight sm:text-4xl">
+              {isAr ? "مقالات مختارة بعناية" : "Featured Articles"}
+            </h2>
+            <p className="mt-3 text-sm text-[#171615]/70 dark:text-[#FAF8F5]/70">
+              {isAr
+                ? "استكشف أحدث الدراسات والمقالات المصممة لتمنحك قراءة عميقة وتجربة بصرية متكاملة."
+                : "Explore our latest essays designed for clarity, depth, and architectural balance."}
+            </p>
+            <div className="mt-6 flex flex-wrap justify-center gap-2">
+              {categories.map((cat) => {
+                const active = selectedCategory === cat.id;
+                return (
+                  <button
+                    key={cat.id}
+                    type="button"
+                    onClick={() => setSelectedCategory(cat.id)}
+                    className={`rounded-full px-4 py-1.5 text-xs font-semibold transition-all ${
+                      active
+                        ? "bg-[#171615] text-[#FAF8F5] dark:bg-[#D29B5A] dark:text-[#171615]"
+                        : "border border-black/12 bg-white text-[#171615]/75 hover:border-[#D29B5A] dark:border-white/15 dark:bg-white/5 dark:text-[#FAF8F5]/80"
+                    }`}
+                  >
+                    {isAr ? cat.ar : cat.en}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
+          <div className="mt-10 grid gap-6 md:grid-cols-2">
+            {gridArticles.map((article) => {
+              const author = article.authorSnapshot ?? getAuthor(article.authorId);
+              return (
+                <Link
+                  key={article.slug}
+                  href={`/${lang}/articles/${article.slug}`}
+                  className="group relative flex min-h-[430px] flex-col justify-between overflow-hidden rounded-[24px] bg-[#171615] p-5 shadow-lg transition-transform duration-300 hover:-translate-y-1 sm:p-6"
+                >
+                  <img
+                    src={article.coverImage}
+                    alt={article.title[lang]}
+                    className="absolute inset-0 h-full w-full object-cover transition-transform duration-700 group-hover:scale-105"
+                  />
+                  <div className="absolute inset-0 bg-gradient-to-b from-[#171615]/85 via-[#171615]/25 to-[#171615]/60" />
+
+                  <div className="relative z-10 max-w-md text-white">
+                    <div className="flex items-center gap-2 text-xs text-white/80">
+                      <span className="rounded-full bg-[#D29B5A] px-2.5 py-0.5 font-semibold text-[#171615]">
+                        {getCategoryLabel(article.category, lang)}
+                      </span>
+                      <span>· {author.name[lang]}</span>
+                    </div>
+                    <h3 className="mt-3 text-xl font-bold leading-snug sm:text-2xl">
+                      {article.title[lang]}
+                    </h3>
+                    <p className="mt-2 line-clamp-2 text-xs leading-relaxed text-white/80 sm:text-sm">
+                      {article.excerpt[lang]}
+                    </p>
+                  </div>
+
+                  {/* Signature Floating White Spec Panel */}
+                  <div className="relative z-10 mt-8 rounded-2xl bg-white p-4 text-[#171615] shadow-xl">
+                    <div className="flex items-center justify-between border-b border-black/8 pb-2.5">
+                      <span className="text-xs font-bold uppercase tracking-wider text-[#D29B5A]">
+                        {article.featured
+                          ? isAr ? "مقال العدد" : "Cover Essay"
+                          : isAr ? "متاح للقراءة" : "Open Access"}
+                      </span>
+                      <span className="text-xs font-semibold text-[#171615]/60">
+                        {formatDate(article.publishedAt, lang)}
+                      </span>
+                    </div>
+                    <div className="mt-3 grid grid-cols-3 gap-3 text-center">
+                      <div>
+                        <p className="text-[10px] text-[#171615]/55">
+                          {isAr ? "وقت القراءة" : "Read Time"}
+                        </p>
+                        <p className="mt-0.5 text-sm font-bold">
+                          {article.readingTime} {isAr ? "د" : "min"}
+                        </p>
+                      </div>
+                      <div className="border-x border-black/8">
+                        <p className="text-[10px] text-[#171615]/55">
+                          {isAr ? "القراءات" : "Views"}
+                        </p>
+                        <p className="mt-0.5 text-sm font-bold">
+                          {(article.views || 0).toLocaleString()}
+                        </p>
+                      </div>
+                      <div>
+                        <p className="text-[10px] text-[#171615]/55">
+                          {isAr ? "التصنيف" : "Category"}
+                        </p>
+                        <p className="mt-0.5 truncate text-sm font-bold">
+                          {getCategoryLabel(article.category, lang)}
+                        </p>
+                      </div>
+                    </div>
+                  </div>
+                </Link>
+              );
+            })}
+          </div>
+        </section>
+
+        {/* 4. Dark Contrast Interactive Pillars Section (#171615) */}
+        <section className="bg-[#171615] py-16 text-[#FAF8F5] lg:py-24">
+          <div className="mx-auto max-w-[1320px] px-4 sm:px-8">
+            <div className="grid gap-10 lg:grid-cols-12">
+              <div className="flex flex-col justify-between gap-6 lg:col-span-5">
+                <div>
+                  <span className="text-xs font-semibold tracking-widest text-[#D29B5A] uppercase">
+                    {isAr ? "محاور مدار المصممة لعنايتك" : "OUR PILLARS TAILORED FOR YOU"}
+                  </span>
+                  <div className="mt-6 overflow-hidden rounded-2xl border border-white/10 bg-[#3B3937]">
+                    <img
+                      src={activePillar.image}
+                      alt={activePillar.title}
+                      className="h-52 w-full object-cover transition-all duration-500"
+                    />
+                    <div className="p-5">
+                      <p className="text-sm leading-relaxed text-[#FAF8F5]/85">
+                        {activePillar.summary}
+                      </p>
+                    </div>
+                  </div>
+                </div>
+                <div>
+                  <Link
+                    href={`/${lang}/articles`}
+                    className="inline-flex items-center gap-2 rounded-xl bg-[#D29B5A] px-6 py-3.5 text-xs font-bold text-[#171615] transition-colors hover:bg-white"
+                  >
+                    <span>{isAr ? "استكشف جميع المقالات" : "Discover More Articles"}</span>
+                    <DirectionArrow className="h-4 w-4" />
+                  </Link>
+                </div>
+              </div>
+
+              <div className="flex flex-col justify-center divide-y divide-white/12 lg:col-span-7">
+                {pillars.map((pillar, idx) => {
+                  const active = idx === residiaPillarIdx;
+                  return (
+                    <button
+                      key={pillar.id}
+                      type="button"
+                      onMouseEnter={() => setResidiaPillarIdx(idx)}
+                      onClick={() => setResidiaPillarIdx(idx)}
+                      className="group flex items-center justify-between gap-4 py-6 text-start transition-colors"
+                    >
+                      <div className="flex items-center gap-4">
+                        <span className={`text-xs font-bold ${active ? "text-[#D29B5A]" : "text-white/40"}`}>
+                          0{idx + 1}
+                        </span>
+                        <span
+                          className={`text-2xl font-bold tracking-tight transition-colors sm:text-3xl ${
+                            active ? "text-[#D29B5A]" : "text-white/75 group-hover:text-white"
+                          }`}
+                        >
+                          {pillar.title}
+                        </span>
+                      </div>
+                      <DirectionArrow
+                        className={`h-5 w-5 shrink-0 transition-transform ${
+                          active ? "text-[#D29B5A]" : "text-white/40 group-hover:text-white"
+                        }`}
+                      />
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* 5. Impact & Bento Metrics Section */}
+        <section className="mx-auto max-w-[1320px] px-4 py-16 sm:px-8 lg:py-24">
+          <div className="mb-10 max-w-2xl">
+            <span className="text-xs font-semibold tracking-widest text-[#D29B5A] uppercase">
+              {isAr ? "تجربة القراء" : "READER EXPERIENCE"}
+            </span>
+            <h2 className="mt-2 text-3xl font-bold tracking-tight sm:text-4xl">
+              {isAr ? "مدار — مساحة صُمّمت للعمق والوضوح" : "Midar — a space designed for clarity"}
+            </h2>
+          </div>
+
+          <div className="grid gap-5 md:grid-cols-12">
+            {/* White Rating Card */}
+            <div className="flex flex-col justify-between rounded-[24px] border border-black/8 bg-white p-6 text-[#171615] shadow-sm md:col-span-3">
+              <div className="text-xs font-semibold uppercase tracking-wider text-[#171615]/50">
+                {isAr ? "تقييم القرّاء" : "Reader Rating"}
+              </div>
+              <div className="my-4">
+                <div className="text-4xl font-bold">4.9 <span className="text-lg text-[#171615]/45">/ 5.0</span></div>
+                <div className="mt-2 flex gap-1 text-[#D29B5A]">★★★★★</div>
+              </div>
+              <p className="text-xs text-[#171615]/65">
+                {isAr ? `أكثر من ${totalViews.toLocaleString()} قراءة موثقة` : `Over ${totalViews.toLocaleString()} verified reads`}
+              </p>
+            </div>
+
+            {/* Warm Sand-Amber Stat Card */}
+            <div className="flex flex-col justify-between rounded-[24px] bg-[#D29B5A] p-6 text-[#171615] md:col-span-3">
+              <div className="text-xs font-bold uppercase tracking-wider">
+                {isAr ? "معدل الإتمام" : "Completion Rate"}
+              </div>
+              <div className="my-4 text-4xl font-bold">98.8%</div>
+              <p className="text-xs font-medium text-[#171615]/85">
+                {isAr ? "متوسط إتمام المقالات من البداية حتى الخاتمة." : "Average reader completion across long-form essays."}
+              </p>
+            </div>
+
+            {/* Dark Charcoal Quote Card */}
+            <div className="flex flex-col justify-between rounded-[24px] bg-[#171615] p-6 text-[#FAF8F5] md:col-span-6">
+              <div className="flex items-center justify-between">
+                <span className="text-lg text-[#D29B5A]">★★★★★</span>
+                <span className="text-3xl font-serif text-[#D29B5A]">“</span>
+              </div>
+              <p className="my-4 text-base font-medium leading-relaxed sm:text-lg">
+                {isAr
+                  ? "واجهة تجمع بين هدوء المجلات الورقية الفاخرة وسرعة الويب الحديث. تجربة القراءة هنا تجعل كل مقال يبدو كعمل معماري متكامل."
+                  : "A rare blend of luxury print calm and modern web speed. Reading here feels like stepping into an architectural studio."}
+              </p>
+              <div className="flex items-center justify-between border-t border-white/10 pt-4 text-xs">
+                <span className="font-bold">{settings.contactOwnerName[lang]}</span>
+                <span className="text-white/60">{settings.designerCredit[lang]}</span>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* 6. Latest Articles Asymmetric Split + Consultation Banner */}
+        <section className="mx-auto max-w-[1320px] px-4 pb-20 sm:px-8">
+          <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
+            <div>
+              <span className="text-xs font-semibold tracking-widest text-[#D29B5A] uppercase">
+                {isAr ? "الأرشيف التحريري" : "Editorial Archive"}
+              </span>
+              <h2 className="mt-1 text-3xl font-bold tracking-tight">
+                {isAr ? "اقرأ أحدث المقالات" : "Read our latest articles"}
+              </h2>
+            </div>
+            <Link
+              href={`/${lang}/articles`}
+              className="inline-flex items-center gap-2 rounded-xl bg-[#171615] px-5 py-2.5 text-xs font-semibold text-[#FAF8F5] hover:bg-[#D29B5A] hover:text-[#171615] dark:bg-[#D29B5A] dark:text-[#171615]"
+            >
+              <span>{isAr ? "عرض كل المقالات" : "Discover More Articles"}</span>
+              <DirectionArrow className="h-4 w-4" />
+            </Link>
+          </div>
+
+          <div className="grid gap-6 lg:grid-cols-12">
+            {listFeatured && (
+              <Link
+                href={`/${lang}/articles/${listFeatured.slug}`}
+                className="group relative flex min-h-[360px] items-end overflow-hidden rounded-[24px] p-5 lg:col-span-6"
+              >
+                <img
+                  src={listFeatured.coverImage}
+                  alt={listFeatured.title[lang]}
+                  className="absolute inset-0 h-full w-full object-cover transition-transform duration-700 group-hover:scale-105"
+                />
+                <div className="relative z-10 max-w-md rounded-2xl bg-white p-5 text-[#171615] shadow-xl">
+                  <div className="flex items-center gap-2 text-[11px] font-semibold text-[#D29B5A]">
+                    <span>{getCategoryLabel(listFeatured.category, lang)}</span>
+                    <span>·</span>
+                    <span className="text-[#171615]/60">{formatDate(listFeatured.publishedAt, lang)}</span>
+                  </div>
+                  <h3 className="mt-2 text-lg font-bold leading-snug">
+                    {listFeatured.title[lang]}
+                  </h3>
+                </div>
+              </Link>
+            )}
+
+            <div className="flex flex-col justify-between divide-y divide-black/10 rounded-[24px] border border-black/8 bg-white p-6 text-[#171615] dark:divide-white/10 dark:border-white/10 dark:bg-[#3B3937] dark:text-[#FAF8F5] lg:col-span-6">
+              {listRows.map((item) => (
+                <Link
+                  key={item.slug}
+                  href={`/${lang}/articles/${item.slug}`}
+                  className="group flex items-center justify-between gap-4 py-4 first:pt-0 last:pb-0"
+                >
+                  <div>
+                    <span className="text-[11px] font-semibold text-[#D29B5A]">
+                      {getCategoryLabel(item.category, lang)} · {item.readingTime} {isAr ? "د" : "min"}
+                    </span>
+                    <h4 className="mt-1 text-base font-bold group-hover:text-[#D29B5A]">
+                      {item.title[lang]}
+                    </h4>
+                  </div>
+                  <DirectionArrow className="h-4 w-4 shrink-0 text-[#171615]/45 group-hover:text-[#D29B5A] dark:text-white/50" />
+                </Link>
+              ))}
+            </div>
+          </div>
+
+          {/* Consultation / Contact Banner */}
+          <div className="relative mt-16 overflow-hidden rounded-[28px] bg-[#171615] p-6 text-[#FAF8F5] sm:p-10 lg:p-12">
+            <img
+              src="/images/hero-architecture.png"
+              alt="Contact Midar"
+              className="absolute inset-0 h-full w-full object-cover opacity-35"
+            />
+            <div className="relative z-10 grid gap-8 lg:grid-cols-12 lg:items-center">
+              <div className="lg:col-span-7">
+                <span className="text-xs font-semibold tracking-widest text-[#D29B5A] uppercase">
+                  {isAr ? "تواصل ومشاركة" : "BOOK A CONSULTATION"}
+                </span>
+                <h2 className="mt-3 text-3xl font-bold leading-tight sm:text-4xl">
+                  {isAr
+                    ? "فكرتك القادمة تستحق أن تُنشر في مدار."
+                    : "Your next story deserves the right platform."}
+                </h2>
+                <p className="mt-3 max-w-xl text-sm text-white/75">
+                  {isAr
+                    ? "سواء كنت كاتبًا ترغب بنشر مقالاتك أو تبحث عن تواصل مباشر معنا، نحن هنا دائمًا."
+                    : "Whether you want to publish with us or reach out directly, we are always open to conversation."}
+                </p>
+              </div>
+              <div className="rounded-2xl border border-white/15 bg-white/10 p-6 backdrop-blur-xl lg:col-span-5">
+                <h3 className="text-lg font-bold">
+                  {isAr ? "تواصل مباشر مع الإدارة" : "Direct Advisor Contact"}
+                </h3>
+                <p className="mt-1 text-xs text-white/75">
+                  {settings.contactOwnerName[lang]} · {settings.contactEmail}
+                </p>
+                <div className="mt-5 flex flex-wrap gap-3">
+                  <Link
+                    href={`/${lang}/contact`}
+                    className="inline-flex items-center gap-2 rounded-xl bg-[#D29B5A] px-5 py-3 text-xs font-bold text-[#171615] hover:bg-white"
+                  >
+                    <span>{isAr ? "تواصل معنا الآن" : "Get in Touch"}</span>
+                    <DirectionArrow className="h-4 w-4" />
+                  </Link>
+                  <Link
+                    href={`/${lang}/write`}
+                    className="inline-flex items-center gap-2 rounded-xl border border-white/25 px-5 py-3 text-xs font-semibold text-white hover:bg-white/10"
+                  >
+                    <span>{isAr ? "اكتب مقالًا" : "Write Article"}</span>
+                  </Link>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+      </div>
+    );
+  }
 
   // ==================== LAYOUT 2: CLASSIC MAGAZINE BROADSHEET ====================
   if (layoutMode === "magazine-broadsheet") {

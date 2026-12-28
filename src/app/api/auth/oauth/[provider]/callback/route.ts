@@ -163,6 +163,43 @@ async function exchangeMicrosoft(code: string, redirectUri: string): Promise<OAu
   };
 }
 
+async function exchangeFacebook(code: string, redirectUri: string): Promise<OAuthProfile | null> {
+  const clientId = process.env.FACEBOOK_CLIENT_ID?.trim();
+  const clientSecret = process.env.FACEBOOK_CLIENT_SECRET?.trim();
+  if (!clientId || !clientSecret) return null;
+
+  const tokenUrl = new URL("https://graph.facebook.com/v20.0/oauth/access_token");
+  tokenUrl.searchParams.set("client_id", clientId);
+  tokenUrl.searchParams.set("client_secret", clientSecret);
+  tokenUrl.searchParams.set("redirect_uri", redirectUri);
+  tokenUrl.searchParams.set("code", code);
+
+  const tokenRes = await fetch(tokenUrl.toString());
+  if (!tokenRes.ok) return null;
+  const tokenData = (await tokenRes.json()) as { access_token?: string };
+  if (!tokenData.access_token) return null;
+
+  const userUrl = new URL("https://graph.facebook.com/me");
+  userUrl.searchParams.set("fields", "id,name,email,picture.type(large)");
+  userUrl.searchParams.set("access_token", tokenData.access_token);
+
+  const userRes = await fetch(userUrl.toString());
+  if (!userRes.ok) return null;
+  const info = (await userRes.json()) as {
+    id?: string;
+    name?: string;
+    email?: string;
+    picture?: { data?: { url?: string } };
+  };
+  const email = info.email || (info.id ? `fb-${info.id}@facebook.midar.local` : "");
+  if (!email) return null;
+  return {
+    email: email.toLowerCase(),
+    name: info.name || "Facebook User",
+    avatarUrl: info.picture?.data?.url,
+  };
+}
+
 export async function GET(
   req: NextRequest,
   context: { params: Promise<{ provider: string }> }
@@ -170,9 +207,10 @@ export async function GET(
   const { provider: rawProvider } = await context.params;
   const provider = rawProvider.toLowerCase() as
     | "google"
+    | "github"
+    | "facebook"
     | "microsoft"
-    | "apple"
-    | "github";
+    | "apple";
 
   const stateCookie = req.cookies.get("midar_oauth_state")?.value;
   const stateQuery = req.nextUrl.searchParams.get("state");
@@ -195,6 +233,8 @@ export async function GET(
       profile = await exchangeGoogle(code, redirectUri);
     } else if (provider === "github") {
       profile = await exchangeGitHub(code, redirectUri);
+    } else if (provider === "facebook") {
+      profile = await exchangeFacebook(code, redirectUri);
     } else if (provider === "microsoft") {
       profile = await exchangeMicrosoft(code, redirectUri);
     } else {

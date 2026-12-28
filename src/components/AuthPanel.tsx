@@ -19,21 +19,13 @@ function GoogleIcon() {
   );
 }
 
-function MicrosoftIcon() {
+function FacebookIcon() {
   return (
     <svg viewBox="0 0 24 24" className="h-4 w-4 shrink-0" aria-hidden="true">
-      <rect x="2" y="2" width="9.5" height="9.5" fill="#F25022" />
-      <rect x="12.5" y="2" width="9.5" height="9.5" fill="#7FBA00" />
-      <rect x="2" y="12.5" width="9.5" height="9.5" fill="#00A4EF" />
-      <rect x="12.5" y="12.5" width="9.5" height="9.5" fill="#FFB900" />
-    </svg>
-  );
-}
-
-function AppleIcon() {
-  return (
-    <svg viewBox="0 0 24 24" fill="currentColor" className="h-4 w-4 shrink-0" aria-hidden="true">
-      <path d="M17.05 20.28c-.98.95-2.05.8-3.08.35-1.09-.46-2.09-.48-3.24 0-1.44.62-2.2.44-3.06-.35C2.79 15.25 3.51 7.59 9.05 7.31c1.35.07 2.29.74 3.08.8 1.18-.24 2.31-.93 3.57-.84 1.51.12 2.65.72 3.4 1.8-3.12 1.87-2.38 5.98.48 7.13-.57 1.5-1.31 2.99-2.54 4.09l.01-.01ZM12.03 7.25c-.15-2.23 1.66-4.07 3.74-4.25.29 2.58-2.34 4.5-3.74 4.25Z" />
+      <path
+        fill="#1877F2"
+        d="M24 12.07C24 5.41 18.63 0 12 0S0 5.4 0 12.07C0 18.1 4.39 23.1 10.13 24v-8.44H7.08v-3.49h3.05V9.41c0-3.02 1.79-4.7 4.53-4.7 1.31 0 2.68.24 2.68.24v2.97h-1.51c-1.49 0-1.95.93-1.95 1.89v2.26h3.33l-.53 3.49h-2.8V24C19.61 23.1 24 18.1 24 12.07Z"
+      />
     </svg>
   );
 }
@@ -153,10 +145,9 @@ export function AuthPanel({ lang }: { lang: Lang }) {
   };
 
   const oauthProviders = [
-    { id: "google", label: isAr ? "Google" : "Google", icon: <GoogleIcon /> },
-    { id: "microsoft", label: isAr ? "Microsoft" : "Microsoft", icon: <MicrosoftIcon /> },
-    { id: "apple", label: isAr ? "Apple" : "Apple", icon: <AppleIcon /> },
-    { id: "github", label: isAr ? "GitHub" : "GitHub", icon: <GitHubIcon /> },
+    { id: "google", label: "Google", icon: <GoogleIcon /> },
+    { id: "github", label: "GitHub", icon: <GitHubIcon /> },
+    { id: "facebook", label: "Facebook", icon: <FacebookIcon /> },
   ];
 
   return (
@@ -258,7 +249,7 @@ export function AuthPanel({ lang }: { lang: Lang }) {
                 ? "المتابعة السريعة عبر حسابك"
                 : "Continue directly with"}
             </p>
-            <div className="grid grid-cols-2 gap-2.5">
+            <div className="grid grid-cols-3 gap-2">
               {oauthProviders.map((p) => (
                 <a
                   key={p.id}

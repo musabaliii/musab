@@ -13,7 +13,7 @@ export interface UserRecord {
   initials: string;
   accent: string;
   avatarUrl?: string;
-  provider?: "local" | "google" | "microsoft" | "apple" | "github";
+  provider?: "local" | "google" | "facebook" | "microsoft" | "apple" | "github";
   name: Record<Lang, string>;
   bioRole: Record<Lang, string>;
   bio: Record<Lang, string>;
@@ -28,7 +28,7 @@ export interface PublicUser {
   initials: string;
   accent: string;
   avatarUrl?: string;
-  provider?: "local" | "google" | "microsoft" | "apple" | "github";
+  provider?: "local" | "google" | "facebook" | "microsoft" | "apple" | "github";
   name: Record<Lang, string>;
   bioRole: Record<Lang, string>;
   bio: Record<Lang, string>;

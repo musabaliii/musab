@@ -2,7 +2,7 @@ import crypto from "crypto";
 import { NextResponse, type NextRequest } from "next/server";
 import { getPublicOrigin } from "@/lib/auth";
 
-type ProviderId = "google" | "microsoft" | "apple" | "github";
+type ProviderId = "google" | "github" | "facebook" | "microsoft" | "apple";
 
 const PROVIDERS: Record<
   ProviderId,
@@ -35,6 +35,12 @@ const PROVIDERS: Record<
     envSecret: "GITHUB_CLIENT_SECRET",
     authUrl: (clientId, redirectUri, state) =>
       `https://github.com/login/oauth/authorize?client_id=${encodeURIComponent(clientId)}&redirect_uri=${encodeURIComponent(redirectUri)}&scope=${encodeURIComponent("read:user user:email")}&state=${state}`,
+  },
+  facebook: {
+    envId: "FACEBOOK_CLIENT_ID",
+    envSecret: "FACEBOOK_CLIENT_SECRET",
+    authUrl: (clientId, redirectUri, state) =>
+      `https://www.facebook.com/v20.0/dialog/oauth?client_id=${encodeURIComponent(clientId)}&redirect_uri=${encodeURIComponent(redirectUri)}&scope=${encodeURIComponent("email,public_profile")}&response_type=code&state=${state}`,
   },
 };
 

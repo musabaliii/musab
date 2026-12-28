@@ -1,5 +1,11 @@
 import { NextResponse, type NextRequest } from "next/server";
-import { getCurrentUser, validateAvatarUrl } from "@/lib/auth";
+import {
+  createSessionToken,
+  getCurrentUser,
+  getSessionCookieOptions,
+  SESSION_COOKIE_NAME,
+  validateAvatarUrl,
+} from "@/lib/auth";
 import { hashPassword, readDb, verifyPassword, writeDb } from "@/lib/serverStore";
 import { normalizeUsername, toPublicUser } from "@/lib/types";
 
@@ -38,7 +44,6 @@ export async function PATCH(req: NextRequest) {
 
     const user = db.users[idx];
 
-    // Username change check
     let nextUsername = user.username;
     if (typeof body.username === "string" && body.username.trim()) {
       const candidate = normalizeUsername(body.username);
@@ -54,14 +59,17 @@ export async function PATCH(req: NextRequest) {
       nextUsername = candidate;
     }
 
-    // Password change check (requires current password)
     let nextPasswordHash = user.passwordHash;
+    let nextTokenVersion = user.tokenVersion ?? 1;
+    let passwordChanged = false;
+
     if (typeof body.newPassword === "string" && body.newPassword.length > 0) {
-      if (body.newPassword.length < 6) {
+      if (body.newPassword.length < 6 || body.newPassword.length > 128) {
         return NextResponse.json({ error: "weak_password" }, { status: 400 });
       }
       if (
         !body.currentPassword ||
+        body.currentPassword.length > 128 ||
         !verifyPassword(body.currentPassword, user.passwordHash)
       ) {
         return NextResponse.json(
@@ -70,9 +78,10 @@ export async function PATCH(req: NextRequest) {
         );
       }
       nextPasswordHash = hashPassword(body.newPassword);
+      nextTokenVersion += 1;
+      passwordChanged = true;
     }
 
-    // Avatar photo validation
     let nextAvatarUrl = user.avatarUrl;
     if ("avatarUrl" in body) {
       const validated = validateAvatarUrl(body.avatarUrl);
@@ -86,26 +95,33 @@ export async function PATCH(req: NextRequest) {
       ...user,
       username: nextUsername,
       passwordHash: nextPasswordHash,
+      tokenVersion: nextTokenVersion,
       avatarUrl: nextAvatarUrl,
       initials:
         (body.initials ?? user.initials).trim().slice(0, 3) || user.initials,
-      accent: body.accent ?? user.accent,
+      accent: typeof body.accent === "string" ? body.accent.slice(0, 60) : user.accent,
       name: {
-        ar: (body.nameAr ?? user.name.ar).trim() || user.name.ar,
-        en: (body.nameEn ?? user.name.en).trim() || user.name.en,
+        ar: (body.nameAr ?? user.name.ar).trim().slice(0, 100) || user.name.ar,
+        en: (body.nameEn ?? user.name.en).trim().slice(0, 100) || user.name.en,
       },
       bioRole: {
-        ar: (body.roleAr ?? user.bioRole.ar).trim(),
-        en: (body.roleEn ?? user.bioRole.en).trim(),
+        ar: (body.roleAr ?? user.bioRole.ar).trim().slice(0, 100),
+        en: (body.roleEn ?? user.bioRole.en).trim().slice(0, 100),
       },
       bio: {
-        ar: (body.bioAr ?? user.bio.ar).trim(),
-        en: (body.bioEn ?? user.bio.en).trim(),
+        ar: (body.bioAr ?? user.bio.ar).trim().slice(0, 600),
+        en: (body.bioEn ?? user.bio.en).trim().slice(0, 600),
       },
     };
     writeDb(db);
 
-    return NextResponse.json({ user: toPublicUser(db.users[idx]) });
+    const res = NextResponse.json({ user: toPublicUser(db.users[idx]) });
+    if (passwordChanged) {
+      // Revoke all older sessions by rotating session token
+      const freshToken = createSessionToken(db.users[idx].id, nextTokenVersion);
+      res.cookies.set(SESSION_COOKIE_NAME, freshToken, getSessionCookieOptions(req));
+    }
+    return res;
   } catch {
     return NextResponse.json({ error: "server_error" }, { status: 500 });
   }

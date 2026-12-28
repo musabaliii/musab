@@ -1,7 +1,19 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { getCurrentUser } from "@/lib/auth";
+import { isValidEmail, isValidHexColor } from "@/lib/security";
 import { readDb, writeDb } from "@/lib/serverStore";
-import type { SiteSettings } from "@/lib/types";
+import type {
+  FontScalePreset,
+  RadiusPreset,
+  SiteSettings,
+  ThemePresetId,
+  TickerSpeed,
+} from "@/lib/types";
+
+const VALID_PRESETS: ThemePresetId[] = ["amber", "emerald", "ocean", "crimson", "violet"];
+const VALID_RADII: RadiusPreset[] = ["sharp", "rounded", "soft"];
+const VALID_SCALES: FontScalePreset[] = ["compact", "comfortable", "spacious"];
+const VALID_SPEEDS: TickerSpeed[] = ["slow", "normal", "fast"];
 
 export async function GET() {
   const db = readDb();
@@ -22,54 +34,68 @@ export async function PATCH(req: NextRequest) {
       ...cur,
       siteName: patch.siteName
         ? {
-            ar: patch.siteName.ar?.trim() || cur.siteName.ar,
-            en: patch.siteName.en?.trim() || cur.siteName.en,
+            ar: patch.siteName.ar?.trim().slice(0, 60) || cur.siteName.ar,
+            en: patch.siteName.en?.trim().slice(0, 60) || cur.siteName.en,
           }
         : cur.siteName,
       siteTagline: patch.siteTagline
         ? {
-            ar: patch.siteTagline.ar?.trim() || cur.siteTagline.ar,
-            en: patch.siteTagline.en?.trim() || cur.siteTagline.en,
+            ar: patch.siteTagline.ar?.trim().slice(0, 200) || cur.siteTagline.ar,
+            en: patch.siteTagline.en?.trim().slice(0, 200) || cur.siteTagline.en,
           }
         : cur.siteTagline,
       designerCredit: patch.designerCredit
         ? {
-            ar: patch.designerCredit.ar?.trim() || cur.designerCredit.ar,
-            en: patch.designerCredit.en?.trim() || cur.designerCredit.en,
+            ar: patch.designerCredit.ar?.trim().slice(0, 100) || cur.designerCredit.ar,
+            en: patch.designerCredit.en?.trim().slice(0, 100) || cur.designerCredit.en,
           }
         : cur.designerCredit,
       contactOwnerName: patch.contactOwnerName
         ? {
-            ar: patch.contactOwnerName.ar?.trim() || cur.contactOwnerName.ar,
-            en: patch.contactOwnerName.en?.trim() || cur.contactOwnerName.en,
+            ar: patch.contactOwnerName.ar?.trim().slice(0, 80) || cur.contactOwnerName.ar,
+            en: patch.contactOwnerName.en?.trim().slice(0, 80) || cur.contactOwnerName.en,
           }
         : cur.contactOwnerName,
       contactPhone:
         typeof patch.contactPhone === "string" &&
-        patch.contactPhone.trim().length >= 6
+        /^[+\d\s()-]{6,25}$/.test(patch.contactPhone.trim())
           ? patch.contactPhone.trim()
           : cur.contactPhone,
-      contactEmail:
-        typeof patch.contactEmail === "string" &&
-        /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(patch.contactEmail.trim())
-          ? patch.contactEmail.trim()
-          : cur.contactEmail,
-      themePreset: patch.themePreset ?? cur.themePreset,
-      accentLight: patch.accentLight ?? cur.accentLight,
-      accentDark: patch.accentDark ?? cur.accentDark,
-      secondaryLight: patch.secondaryLight ?? cur.secondaryLight,
-      secondaryDark: patch.secondaryDark ?? cur.secondaryDark,
-      radiusPreset: patch.radiusPreset ?? cur.radiusPreset,
-      fontScale: patch.fontScale ?? cur.fontScale,
+      contactEmail: isValidEmail(patch.contactEmail)
+        ? patch.contactEmail.trim()
+        : cur.contactEmail,
+      themePreset: VALID_PRESETS.includes(patch.themePreset as ThemePresetId)
+        ? (patch.themePreset as ThemePresetId)
+        : cur.themePreset,
+      accentLight: isValidHexColor(patch.accentLight)
+        ? patch.accentLight.trim()
+        : cur.accentLight,
+      accentDark: isValidHexColor(patch.accentDark)
+        ? patch.accentDark.trim()
+        : cur.accentDark,
+      secondaryLight: isValidHexColor(patch.secondaryLight)
+        ? patch.secondaryLight.trim()
+        : cur.secondaryLight,
+      secondaryDark: isValidHexColor(patch.secondaryDark)
+        ? patch.secondaryDark.trim()
+        : cur.secondaryDark,
+      radiusPreset: VALID_RADII.includes(patch.radiusPreset as RadiusPreset)
+        ? (patch.radiusPreset as RadiusPreset)
+        : cur.radiusPreset,
+      fontScale: VALID_SCALES.includes(patch.fontScale as FontScalePreset)
+        ? (patch.fontScale as FontScalePreset)
+        : cur.fontScale,
       showTicker:
         typeof patch.showTicker === "boolean"
           ? patch.showTicker
           : cur.showTicker,
-      tickerSpeed: patch.tickerSpeed ?? cur.tickerSpeed,
+      tickerSpeed: VALID_SPEEDS.includes(patch.tickerSpeed as TickerSpeed)
+        ? (patch.tickerSpeed as TickerSpeed)
+        : cur.tickerSpeed,
       tickerLabel: patch.tickerLabel
         ? {
-            ar: patch.tickerLabel.ar?.trim() || cur.tickerLabel.ar,
-            en: patch.tickerLabel.en?.trim() || cur.tickerLabel.en,
+            ar: patch.tickerLabel.ar?.trim().slice(0, 60) || cur.tickerLabel.ar,
+            en: patch.tickerLabel.en?.trim().slice(0, 60) || cur.tickerLabel.en,
           }
         : cur.tickerLabel,
     };

@@ -3,8 +3,8 @@ import { NextResponse, type NextRequest } from "next/server";
 import {
   createSessionToken,
   getPublicOrigin,
+  getSessionCookieOptions,
   SESSION_COOKIE_NAME,
-  SESSION_COOKIE_OPTIONS,
 } from "@/lib/auth";
 import { hashPassword, readDb, writeDb } from "@/lib/serverStore";
 import { AVATAR_ACCENTS, normalizeUsername, type UserRecord } from "@/lib/types";
@@ -48,10 +48,11 @@ async function exchangeGoogle(code: string, redirectUri: string): Promise<OAuthP
   if (!userRes.ok) return null;
   const info = (await userRes.json()) as {
     email?: string;
+    email_verified?: boolean;
     name?: string;
     picture?: string;
   };
-  if (!info.email) return null;
+  if (!info.email || info.email_verified === false) return null;
   return {
     email: info.email.toLowerCase(),
     name: info.name || info.email.split("@")[0],
@@ -286,12 +287,12 @@ export async function GET(
       writeDb(db);
     }
 
-    const token = createSessionToken(user.id);
+    const token = createSessionToken(user.id, user.tokenVersion ?? 1);
     const res = NextResponse.redirect(
       new URL(`/ar/dashboard`, origin),
       302
     );
-    res.cookies.set(SESSION_COOKIE_NAME, token, SESSION_COOKIE_OPTIONS);
+    res.cookies.set(SESSION_COOKIE_NAME, token, getSessionCookieOptions(req));
     res.cookies.delete("midar_oauth_state");
     return res;
   } catch {

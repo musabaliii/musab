@@ -78,6 +78,7 @@ export async function GET(
   res.cookies.set("midar_oauth_state", state, {
     httpOnly: true,
     sameSite: "lax",
+    secure: origin.startsWith("https://"),
     path: "/",
     maxAge: 600,
   });

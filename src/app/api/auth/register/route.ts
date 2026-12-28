@@ -2,10 +2,11 @@ import crypto from "crypto";
 import { NextResponse, type NextRequest } from "next/server";
 import {
   createSessionToken,
+  getSessionCookieOptions,
   SESSION_COOKIE_NAME,
-  SESSION_COOKIE_OPTIONS,
   validateAvatarUrl,
 } from "@/lib/auth";
+import { checkRateLimit, getClientIp, isValidEmail } from "@/lib/security";
 import { hashPassword, readDb, writeDb } from "@/lib/serverStore";
 import {
   AVATAR_ACCENTS,
@@ -22,6 +23,15 @@ function computeInitials(name: string): string {
 }
 
 export async function POST(req: NextRequest) {
+  const ip = getClientIp(req);
+  const limit = checkRateLimit(`register:${ip}`, 5, 15 * 60 * 1000);
+  if (!limit.allowed) {
+    return NextResponse.json(
+      { error: "rate_limited", retryAfterSec: limit.retryAfterSec },
+      { status: 429 }
+    );
+  }
+
   try {
     const body = (await req.json()) as {
       name?: string;
@@ -34,24 +44,19 @@ export async function POST(req: NextRequest) {
       avatarUrl?: string;
     };
 
-    const nameAr = (body.name ?? "").trim();
-    const nameEn = (body.nameEn ?? nameAr).trim();
+    const nameAr = (body.name ?? "").trim().slice(0, 100);
+    const nameEn = (body.nameEn ?? nameAr).trim().slice(0, 100);
     const email = (body.email ?? "").trim().toLowerCase();
-    const password = body.password ?? "";
+    const password = typeof body.password === "string" ? body.password : "";
     const username =
       normalizeUsername(body.username ?? "") ||
       normalizeUsername(email.split("@")[0] ?? "");
 
-    if (
-      !nameAr ||
-      !email ||
-      !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) ||
-      username.length < 3
-    ) {
+    if (!nameAr || !isValidEmail(email) || username.length < 3) {
       return NextResponse.json({ error: "invalid_input" }, { status: 400 });
     }
 
-    if (password.length < 6) {
+    if (password.length < 6 || password.length > 128) {
       return NextResponse.json({ error: "weak_password" }, { status: 400 });
     }
 
@@ -71,6 +76,7 @@ export async function POST(req: NextRequest) {
       username,
       email,
       passwordHash: hashPassword(password),
+      tokenVersion: 1,
       role: "author",
       initials: computeInitials(nameEn || nameAr),
       accent: accentPick,
@@ -78,12 +84,12 @@ export async function POST(req: NextRequest) {
       provider: "local",
       name: { ar: nameAr, en: nameEn || nameAr },
       bioRole: {
-        ar: (body.roleTitle ?? "").trim() || "كاتب مساهم",
-        en: (body.roleTitle ?? "").trim() || "Contributing Writer",
+        ar: (body.roleTitle ?? "").trim().slice(0, 100) || "كاتب مساهم",
+        en: (body.roleTitle ?? "").trim().slice(0, 100) || "Contributing Writer",
       },
       bio: {
-        ar: (body.bio ?? "").trim() || "كاتب جديد في منصة مدار.",
-        en: (body.bio ?? "").trim() || "New contributor at Midar.",
+        ar: (body.bio ?? "").trim().slice(0, 500) || "كاتب جديد في منصة مدار.",
+        en: (body.bio ?? "").trim().slice(0, 500) || "New contributor at Midar.",
       },
       createdAt: new Date().toISOString(),
     };
@@ -91,12 +97,12 @@ export async function POST(req: NextRequest) {
     db.users.push(newUser);
     writeDb(db);
 
-    const token = createSessionToken(newUser.id);
+    const token = createSessionToken(newUser.id, newUser.tokenVersion);
     const res = NextResponse.json(
       { user: toPublicUser(newUser) },
       { status: 201 }
     );
-    res.cookies.set(SESSION_COOKIE_NAME, token, SESSION_COOKIE_OPTIONS);
+    res.cookies.set(SESSION_COOKIE_NAME, token, getSessionCookieOptions(req));
     return res;
   } catch {
     return NextResponse.json({ error: "server_error" }, { status: 500 });

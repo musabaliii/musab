@@ -86,6 +86,7 @@ function normalizeUserRecord(u: Partial<UserRecord> & { id: string; email: strin
     username: normalizeUsername(u.username ?? "") || fallbackUsername,
     email: u.email.toLowerCase(),
     passwordHash: u.passwordHash ?? hashPassword(crypto.randomBytes(18).toString("hex")),
+    tokenVersion: typeof u.tokenVersion === "number" ? u.tokenVersion : 1,
     role: u.role === "admin" ? "admin" : "author",
     initials: u.initials || "M",
     accent: u.accent || "bg-teal-800 text-teal-50",

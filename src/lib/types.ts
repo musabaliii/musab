@@ -9,6 +9,7 @@ export interface UserRecord {
   username: string;
   email: string;
   passwordHash: string;
+  tokenVersion?: number;
   role: UserRole;
   initials: string;
   accent: string;

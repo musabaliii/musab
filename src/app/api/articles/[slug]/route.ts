@@ -1,15 +1,13 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { getCurrentUser } from "@/lib/auth";
+import {
+  sanitizeArticleBlocks,
+  VALID_CATEGORIES,
+  validateSafeImageUrl,
+} from "@/lib/security";
 import { hydrateArticle, readDb, writeDb } from "@/lib/serverStore";
 import type { ArticleBlock } from "@/data/articles";
 import type { ArticleCategory } from "@/lib/i18n";
-
-const VALID_CATEGORIES: ArticleCategory[] = [
-  "technology",
-  "design",
-  "culture",
-  "productivity",
-];
 
 function estimateReadingTime(blocks: ArticleBlock[]): number {
   let words = 0;
@@ -86,15 +84,16 @@ export async function PATCH(
       coverImage?: string;
       tagsAr?: string[];
       tagsEn?: string[];
-      blocks?: ArticleBlock[];
+      blocks?: unknown;
       status?: "published" | "draft";
       featured?: boolean;
     };
 
+    const sanitizedBlocks = body.blocks
+      ? sanitizeArticleBlocks(body.blocks)
+      : [];
     const nextBlocks =
-      Array.isArray(body.blocks) && body.blocks.length > 0
-        ? body.blocks
-        : existing.blocks;
+      sanitizedBlocks.length > 0 ? sanitizedBlocks : existing.blocks;
 
     const nextFeatured =
       user.role === "admin" && typeof body.featured === "boolean"
@@ -111,29 +110,40 @@ export async function PATCH(
       ? (body.category as ArticleCategory)
       : existing.category;
 
-    const updatedTitleAr = (body.titleAr ?? existing.title.ar).trim() || existing.title.ar;
-    const updatedTitleEn = (body.titleEn ?? existing.title.en).trim() || existing.title.en;
+    const safeCover =
+      body.coverImage !== undefined
+        ? validateSafeImageUrl(body.coverImage) || existing.coverImage
+        : existing.coverImage;
+
+    const updatedTitleAr =
+      (body.titleAr ?? existing.title.ar).trim().slice(0, 220) || existing.title.ar;
+    const updatedTitleEn =
+      (body.titleEn ?? existing.title.en).trim().slice(0, 220) || existing.title.en;
 
     db.articles[idx] = {
       ...existing,
       category: nextCategory,
       featured: nextFeatured,
-      status: body.status ?? existing.status,
+      status: body.status === "draft" ? "draft" : body.status === "published" ? "published" : existing.status,
       updatedAt: new Date().toISOString(),
       readingTime: estimateReadingTime(nextBlocks),
-      coverImage: (body.coverImage ?? existing.coverImage).trim() || existing.coverImage,
+      coverImage: safeCover,
       tags: {
-        ar: body.tagsAr ? body.tagsAr.map((t) => t.trim()).filter(Boolean) : existing.tags.ar,
-        en: body.tagsEn ? body.tagsEn.map((t) => t.trim()).filter(Boolean) : existing.tags.en,
+        ar: Array.isArray(body.tagsAr)
+          ? body.tagsAr.slice(0, 12).map((t) => String(t).trim().slice(0, 40)).filter(Boolean)
+          : existing.tags.ar,
+        en: Array.isArray(body.tagsEn)
+          ? body.tagsEn.slice(0, 12).map((t) => String(t).trim().slice(0, 40)).filter(Boolean)
+          : existing.tags.en,
       },
       title: { ar: updatedTitleAr, en: updatedTitleEn },
       subtitle: {
-        ar: (body.subtitleAr ?? existing.subtitle.ar).trim(),
-        en: (body.subtitleEn ?? existing.subtitle.en).trim(),
+        ar: (body.subtitleAr ?? existing.subtitle.ar).trim().slice(0, 400),
+        en: (body.subtitleEn ?? existing.subtitle.en).trim().slice(0, 400),
       },
       excerpt: {
-        ar: (body.excerptAr ?? existing.excerpt.ar).trim(),
-        en: (body.excerptEn ?? existing.excerpt.en).trim(),
+        ar: (body.excerptAr ?? existing.excerpt.ar).trim().slice(0, 600),
+        en: (body.excerptEn ?? existing.excerpt.en).trim().slice(0, 600),
       },
       coverAlt: { ar: updatedTitleAr, en: updatedTitleEn },
       blocks: nextBlocks,

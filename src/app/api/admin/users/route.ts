@@ -47,12 +47,16 @@ export async function PATCH(req: NextRequest) {
     }
 
     const target = db.users[idx];
+    let invalidateSessions = false;
 
     if (body.role === "admin" || body.role === "author") {
       if (target.id === current.id && body.role !== "admin") {
         return NextResponse.json({ error: "cannot_demote_self" }, { status: 400 });
       }
-      target.role = body.role;
+      if (target.role !== body.role) {
+        target.role = body.role;
+        invalidateSessions = true;
+      }
     }
 
     if (typeof body.username === "string" && body.username.trim()) {
@@ -70,10 +74,15 @@ export async function PATCH(req: NextRequest) {
     }
 
     if (typeof body.newPassword === "string" && body.newPassword.length > 0) {
-      if (body.newPassword.length < 6) {
+      if (body.newPassword.length < 6 || body.newPassword.length > 128) {
         return NextResponse.json({ error: "weak_password" }, { status: 400 });
       }
       target.passwordHash = hashPassword(body.newPassword);
+      invalidateSessions = true;
+    }
+
+    if (invalidateSessions) {
+      target.tokenVersion = (target.tokenVersion ?? 1) + 1;
     }
 
     if ("avatarUrl" in body) {

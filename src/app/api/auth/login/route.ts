@@ -3,10 +3,11 @@ import {
   checkLoginLimit,
   clearLoginFailures,
   createSessionToken,
+  getSessionCookieOptions,
   recordLoginFailure,
   SESSION_COOKIE_NAME,
-  SESSION_COOKIE_OPTIONS,
 } from "@/lib/auth";
+import { getClientIp } from "@/lib/security";
 import { readDb, verifyPassword } from "@/lib/serverStore";
 import { normalizeUsername, toPublicUser } from "@/lib/types";
 
@@ -17,15 +18,17 @@ export async function POST(req: NextRequest) {
       email?: string;
       password?: string;
     };
-    const rawIdentifier = (body.identifier ?? body.email ?? "").trim().toLowerCase();
-    const password = body.password ?? "";
+    const rawIdentifier = (body.identifier ?? body.email ?? "")
+      .trim()
+      .toLowerCase()
+      .slice(0, 160);
+    const password = typeof body.password === "string" ? body.password : "";
 
-    if (!rawIdentifier || !password) {
+    if (!rawIdentifier || !password || password.length > 128) {
       return NextResponse.json({ error: "missing_credentials" }, { status: 400 });
     }
 
-    const ip =
-      req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || "local";
+    const ip = getClientIp(req);
     const rateKey = `${ip}:${rawIdentifier}`;
     const limit = checkLoginLimit(rateKey);
     if (!limit.allowed) {
@@ -49,9 +52,9 @@ export async function POST(req: NextRequest) {
     }
 
     clearLoginFailures(rateKey);
-    const token = createSessionToken(user.id);
+    const token = createSessionToken(user.id, user.tokenVersion ?? 1);
     const res = NextResponse.json({ user: toPublicUser(user) });
-    res.cookies.set(SESSION_COOKIE_NAME, token, SESSION_COOKIE_OPTIONS);
+    res.cookies.set(SESSION_COOKIE_NAME, token, getSessionCookieOptions(req));
     return res;
   } catch {
     return NextResponse.json({ error: "server_error" }, { status: 500 });

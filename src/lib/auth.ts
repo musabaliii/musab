@@ -4,6 +4,7 @@ import path from "path";
 import { cookies } from "next/headers";
 import { readDb } from "@/lib/serverStore";
 import { toPublicUser, type PublicUser } from "@/lib/types";
+import { validateSafeImageUrl } from "@/lib/security";
 
 export const SESSION_COOKIE_NAME = "midar_session";
 const SESSION_MAX_AGE_SEC = 60 * 60 * 24 * 14; // 14 days
@@ -37,9 +38,10 @@ function sign(payloadB64: string): string {
     .digest("base64url");
 }
 
-export function createSessionToken(userId: string): string {
+export function createSessionToken(userId: string, tokenVersion = 1): string {
   const payload = {
     uid: userId,
+    tv: tokenVersion,
     exp: Date.now() + SESSION_MAX_AGE_SEC * 1000,
     nonce: crypto.randomBytes(8).toString("hex"),
   };
@@ -48,7 +50,9 @@ export function createSessionToken(userId: string): string {
   return `${payloadB64}.${signature}`;
 }
 
-export function verifySessionToken(token: string): string | null {
+export function verifySessionToken(
+  token: string
+): { uid: string; tv: number } | null {
   const parts = token.split(".");
   if (parts.length !== 2) return null;
   const [payloadB64, providedSig] = parts;
@@ -61,11 +65,14 @@ export function verifySessionToken(token: string): string | null {
   try {
     const parsed = JSON.parse(
       Buffer.from(payloadB64, "base64url").toString("utf8")
-    ) as { uid?: string; exp?: number };
+    ) as { uid?: string; tv?: number; exp?: number };
     if (!parsed.uid || !parsed.exp || Date.now() > parsed.exp) {
       return null;
     }
-    return parsed.uid;
+    return {
+      uid: parsed.uid,
+      tv: typeof parsed.tv === "number" ? parsed.tv : 1,
+    };
   } catch {
     return null;
   }
@@ -78,22 +85,34 @@ export const SESSION_COOKIE_OPTIONS = {
   maxAge: SESSION_MAX_AGE_SEC,
 };
 
+export function getSessionCookieOptions(req: Request) {
+  const isHttps = getPublicOrigin(req).startsWith("https://");
+  return {
+    ...SESSION_COOKIE_OPTIONS,
+    secure: isHttps,
+  };
+}
+
 export async function getCurrentUser(): Promise<PublicUser | null> {
   try {
     const cookieStore = await cookies();
     const token = cookieStore.get(SESSION_COOKIE_NAME)?.value;
     if (!token) return null;
-    const uid = verifySessionToken(token);
-    if (!uid) return null;
+    const verified = verifySessionToken(token);
+    if (!verified) return null;
     const db = readDb();
-    const user = db.users.find((u) => u.id === uid);
-    return user ? toPublicUser(user) : null;
+    const user = db.users.find((u) => u.id === verified.uid);
+    if (!user) return null;
+    if ((user.tokenVersion ?? 1) !== verified.tv) {
+      return null;
+    }
+    return toPublicUser(user);
   } catch {
     return null;
   }
 }
 
-// Simple brute-force rate limiter (5 failed attempts => 5-minute lock)
+// Brute-force rate limiter (5 failed attempts => 5-minute lock) with bounded map size
 const MAX_ATTEMPTS = 5;
 const LOCK_DURATION_MS = 5 * 60 * 1000;
 const attemptMap = new Map<string, { count: number; lockedUntil: number }>();
@@ -102,15 +121,23 @@ export function checkLoginLimit(key: string): {
   allowed: boolean;
   retryAfterSec: number;
 } {
+  const now = Date.now();
+  if (attemptMap.size > 5000) {
+    for (const [k, v] of attemptMap.entries()) {
+      if (v.lockedUntil > 0 && v.lockedUntil <= now) {
+        attemptMap.delete(k);
+      }
+    }
+  }
   const entry = attemptMap.get(key);
   if (!entry) return { allowed: true, retryAfterSec: 0 };
-  if (entry.lockedUntil > Date.now()) {
+  if (entry.lockedUntil > now) {
     return {
       allowed: false,
-      retryAfterSec: Math.ceil((entry.lockedUntil - Date.now()) / 1000),
+      retryAfterSec: Math.ceil((entry.lockedUntil - now) / 1000),
     };
   }
-  if (entry.lockedUntil > 0 && entry.lockedUntil <= Date.now()) {
+  if (entry.lockedUntil > 0 && entry.lockedUntil <= now) {
     attemptMap.delete(key);
   }
   return { allowed: true, retryAfterSec: 0 };
@@ -130,18 +157,7 @@ export function clearLoginFailures(key: string): void {
 }
 
 export function validateAvatarUrl(raw: unknown): string | undefined {
-  if (typeof raw !== "string") return undefined;
-  const trimmed = raw.trim();
-  if (!trimmed) return "";
-  if (trimmed.startsWith("/images/")) return trimmed;
-  if (/^https:\/\//i.test(trimmed) && trimmed.length < 1000) return trimmed;
-  if (
-    /^data:image\/(png|jpe?g|webp|gif);base64,/i.test(trimmed) &&
-    trimmed.length <= 2_200_000
-  ) {
-    return trimmed;
-  }
-  return undefined;
+  return validateSafeImageUrl(raw);
 }
 
 export function getPublicOrigin(req: Request): string {

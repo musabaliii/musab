@@ -1,16 +1,14 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { getCurrentUser } from "@/lib/auth";
+import {
+  sanitizeArticleBlocks,
+  VALID_CATEGORIES,
+  validateSafeImageUrl,
+} from "@/lib/security";
 import { hydrateArticle, readDb, writeDb } from "@/lib/serverStore";
 import { buildSlug, type StoredArticle, userToAuthor } from "@/lib/types";
 import type { ArticleBlock } from "@/data/articles";
 import type { ArticleCategory } from "@/lib/i18n";
-
-const VALID_CATEGORIES: ArticleCategory[] = [
-  "technology",
-  "design",
-  "culture",
-  "productivity",
-];
 
 function estimateReadingTime(blocks: ArticleBlock[]): number {
   let words = 0;
@@ -88,13 +86,13 @@ export async function POST(req: NextRequest) {
       coverImage?: string;
       tagsAr?: string[];
       tagsEn?: string[];
-      blocks?: ArticleBlock[];
+      blocks?: unknown;
       status?: "published" | "draft";
       featured?: boolean;
     };
 
-    const titleAr = (body.titleAr ?? "").trim();
-    const titleEn = (body.titleEn ?? "").trim();
+    const titleAr = (body.titleAr ?? "").trim().slice(0, 220);
+    const titleEn = (body.titleEn ?? "").trim().slice(0, 220);
     if (!titleAr && !titleEn) {
       return NextResponse.json({ error: "missing_title" }, { status: 400 });
     }
@@ -105,18 +103,22 @@ export async function POST(req: NextRequest) {
       ? (body.category as ArticleCategory)
       : "technology";
 
+    const sanitizedBlocks = sanitizeArticleBlocks(body.blocks);
     const blocks: ArticleBlock[] =
-      Array.isArray(body.blocks) && body.blocks.length > 0
-        ? body.blocks
+      sanitizedBlocks.length > 0
+        ? sanitizedBlocks
         : [
             {
               type: "paragraph",
               text: {
-                ar: (body.excerptAr ?? titleAr).trim(),
-                en: (body.excerptEn ?? titleEn).trim(),
+                ar: (body.excerptAr ?? titleAr).trim().slice(0, 2000),
+                en: (body.excerptEn ?? titleEn).trim().slice(0, 2000),
               },
             },
           ];
+
+    const safeCover =
+      validateSafeImageUrl(body.coverImage) || "/images/quiet-software.jpg";
 
     const finalTitleAr = titleAr || titleEn;
     const finalTitleEn = titleEn || titleAr;
@@ -138,26 +140,30 @@ export async function POST(req: NextRequest) {
       updatedAt: new Date().toISOString(),
       readingTime: estimateReadingTime(blocks),
       views: 1,
-      coverImage: (body.coverImage ?? "").trim() || "/images/quiet-software.jpg",
+      coverImage: safeCover,
       authorId: user.id,
       authorSnapshot: userToAuthor(user),
       tags: {
-        ar: (body.tagsAr ?? []).map((t) => t.trim()).filter(Boolean),
-        en: (body.tagsEn ?? []).map((t) => t.trim()).filter(Boolean),
+        ar: Array.isArray(body.tagsAr)
+          ? body.tagsAr.slice(0, 12).map((t) => String(t).trim().slice(0, 40)).filter(Boolean)
+          : [],
+        en: Array.isArray(body.tagsEn)
+          ? body.tagsEn.slice(0, 12).map((t) => String(t).trim().slice(0, 40)).filter(Boolean)
+          : [],
       },
       title: { ar: finalTitleAr, en: finalTitleEn },
       subtitle: {
-        ar: (body.subtitleAr ?? "").trim() || finalTitleAr,
-        en: (body.subtitleEn ?? "").trim() || finalTitleEn,
+        ar: (body.subtitleAr ?? "").trim().slice(0, 400) || finalTitleAr,
+        en: (body.subtitleEn ?? "").trim().slice(0, 400) || finalTitleEn,
       },
       excerpt: {
         ar:
-          (body.excerptAr ?? "").trim() ||
-          (body.subtitleAr ?? "").trim() ||
+          (body.excerptAr ?? "").trim().slice(0, 600) ||
+          (body.subtitleAr ?? "").trim().slice(0, 600) ||
           finalTitleAr,
         en:
-          (body.excerptEn ?? "").trim() ||
-          (body.subtitleEn ?? "").trim() ||
+          (body.excerptEn ?? "").trim().slice(0, 600) ||
+          (body.subtitleEn ?? "").trim().slice(0, 600) ||
           finalTitleEn,
       },
       coverAlt: { ar: finalTitleAr, en: finalTitleEn },

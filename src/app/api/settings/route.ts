@@ -6,10 +6,19 @@ import type {
   FontScalePreset,
   RadiusPreset,
   SiteSettings,
+  SiteStyleId,
   ThemePresetId,
   TickerSpeed,
 } from "@/lib/types";
 
+const VALID_STYLES: SiteStyleId[] = [
+  "porcelain",
+  "editorial-paper",
+  "midnight-gold",
+  "ocean-breeze",
+  "rose-atelier",
+  "monochrome-swiss",
+];
 const VALID_PRESETS: ThemePresetId[] = ["amber", "emerald", "ocean", "crimson", "violet"];
 const VALID_RADII: RadiusPreset[] = ["sharp", "rounded", "soft"];
 const VALID_SCALES: FontScalePreset[] = ["compact", "comfortable", "spacious"];
@@ -64,6 +73,9 @@ export async function PATCH(req: NextRequest) {
       contactEmail: isValidEmail(patch.contactEmail)
         ? patch.contactEmail.trim()
         : cur.contactEmail,
+      siteStyle: VALID_STYLES.includes(patch.siteStyle as SiteStyleId)
+        ? (patch.siteStyle as SiteStyleId)
+        : cur.siteStyle ?? "porcelain",
       themePreset: VALID_PRESETS.includes(patch.themePreset as ThemePresetId)
         ? (patch.themePreset as ThemePresetId)
         : cur.themePreset,

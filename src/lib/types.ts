@@ -74,6 +74,14 @@ export type ThemePresetId =
   | "crimson"
   | "violet";
 
+export type SiteStyleId =
+  | "porcelain"
+  | "editorial-paper"
+  | "midnight-gold"
+  | "ocean-breeze"
+  | "rose-atelier"
+  | "monochrome-swiss";
+
 export type RadiusPreset = "sharp" | "rounded" | "soft";
 export type FontScalePreset = "compact" | "comfortable" | "spacious";
 export type TickerSpeed = "slow" | "normal" | "fast";
@@ -85,6 +93,7 @@ export interface SiteSettings {
   contactOwnerName: Record<Lang, string>;
   contactPhone: string;
   contactEmail: string;
+  siteStyle: SiteStyleId;
   themePreset: ThemePresetId;
   accentLight: string;
   accentDark: string;
@@ -155,6 +164,101 @@ export const THEME_PRESETS: ThemePreset[] = [
   },
 ];
 
+export interface SiteStyleOption {
+  id: SiteStyleId;
+  name: Record<Lang, string>;
+  description: Record<Lang, string>;
+  previewBg: string;
+  previewSurface: string;
+  previewAccent: string;
+  accentLight: string;
+  accentDark: string;
+  secondaryLight: string;
+  secondaryDark: string;
+  radiusPreset: RadiusPreset;
+}
+
+export const SITE_STYLES: SiteStyleOption[] = [
+  {
+    id: "porcelain",
+    name: { ar: "زجاج خزفي هادئ", en: "Airy Porcelain" },
+    description: { ar: "خلفية فاتحة زجاجية مع لمسة زمردية", en: "Frosted glass & calm emerald" },
+    previewBg: "#eef2f1",
+    previewSurface: "#ffffff",
+    previewAccent: "#0f766e",
+    accentLight: "#0f766e",
+    accentDark: "#2dd4bf",
+    secondaryLight: "#b45309",
+    secondaryDark: "#f59e0b",
+    radiusPreset: "soft",
+  },
+  {
+    id: "editorial-paper",
+    name: { ar: "ورق تحريري دافئ", en: "Warm Editorial" },
+    description: { ar: "ملمس مجلات ورقية دافئة مع كهرماني", en: "Warm cream paper & terracotta" },
+    previewBg: "#f5efe4",
+    previewSurface: "#fffdf8",
+    previewAccent: "#b45309",
+    accentLight: "#b45309",
+    accentDark: "#f59e0b",
+    secondaryLight: "#0f766e",
+    secondaryDark: "#2dd4bf",
+    radiusPreset: "rounded",
+  },
+  {
+    id: "midnight-gold",
+    name: { ar: "فخامة داكنة ذهبية", en: "Midnight Gold" },
+    description: { ar: "خلفية داكنة فاخرة مع لمسات ذهبية", en: "Deep obsidian with gold accents" },
+    previewBg: "#0b0d12",
+    previewSurface: "#151922",
+    previewAccent: "#eab308",
+    accentLight: "#ca8a04",
+    accentDark: "#facc15",
+    secondaryLight: "#0f766e",
+    secondaryDark: "#2dd4bf",
+    radiusPreset: "soft",
+  },
+  {
+    id: "ocean-breeze",
+    name: { ar: "نسيم بحري أزرق", en: "Ocean Breeze" },
+    description: { ar: "أزرق سماوي عصري وتباين نقي", en: "Crisp sky canvas & royal blue" },
+    previewBg: "#eaf2fb",
+    previewSurface: "#ffffff",
+    previewAccent: "#1d4ed8",
+    accentLight: "#1d4ed8",
+    accentDark: "#60a5fa",
+    secondaryLight: "#0e7490",
+    secondaryDark: "#22d3ee",
+    radiusPreset: "soft",
+  },
+  {
+    id: "rose-atelier",
+    name: { ar: "استوديو قرمزي", en: "Rose Atelier" },
+    description: { ar: "خلفية عاجية ناعمة مع قرمزي أنيق", en: "Soft ivory with crimson ink" },
+    previewBg: "#faf0f3",
+    previewSurface: "#ffffff",
+    previewAccent: "#be123c",
+    accentLight: "#be123c",
+    accentDark: "#fb7185",
+    secondaryLight: "#6d28d9",
+    secondaryDark: "#a78bfa",
+    radiusPreset: "rounded",
+  },
+  {
+    id: "monochrome-swiss",
+    name: { ar: "سويسري أحادي اللون", en: "Swiss Monochrome" },
+    description: { ar: "تباين حاد أبيض وأسود بحواف دقيقة", en: "High-contrast black & white grid" },
+    previewBg: "#f4f4f5",
+    previewSurface: "#ffffff",
+    previewAccent: "#18181b",
+    accentLight: "#18181b",
+    accentDark: "#f4f4f5",
+    secondaryLight: "#52525b",
+    secondaryDark: "#a1a1aa",
+    radiusPreset: "sharp",
+  },
+];
+
 export const DEFAULT_SITE_SETTINGS: SiteSettings = {
   siteName: { ar: "مدار", en: "Midar" },
   siteTagline: {
@@ -171,6 +275,7 @@ export const DEFAULT_SITE_SETTINGS: SiteSettings = {
   },
   contactPhone: "+9647810115060",
   contactEmail: "musab742000@googlemail.com",
+  siteStyle: "porcelain",
   themePreset: "emerald",
   accentLight: "#0f766e",
   accentDark: "#2dd4bf",

@@ -38,6 +38,74 @@
   --accent-secondary: var(--secondary-dark);
 }
 
+/* Full Visual Site Styles selectable from Admin Dashboard */
+html[data-style="editorial-paper"]:not(.dark) {
+  --bg: #f5efe4;
+  --bg-gradient: radial-gradient(circle at 20% 0%, #fbf7ef 0%, #f5efe4 60%, #ede4d3 100%);
+  --shell: #fbf8f1;
+  --surface: #fffdf8;
+  --surface-glass: rgba(255, 253, 248, 0.9);
+  --surface-elevated: #efe8da;
+  --border: rgba(120, 88, 40, 0.13);
+  --text-primary: #1c1917;
+  --text-secondary: #57534e;
+  --text-muted: #78716c;
+}
+
+html[data-style="midnight-gold"] {
+  --bg: #090b10;
+  --bg-gradient: radial-gradient(circle at 20% 0%, #161a24 0%, #0b0e14 55%, #07090d 100%);
+  --shell: #11141c;
+  --surface: #161b26;
+  --surface-glass: rgba(22, 27, 38, 0.88);
+  --surface-elevated: #1e2432;
+  --border: rgba(250, 204, 21, 0.15);
+  --text-primary: #f8fafc;
+  --text-secondary: #cbd5e1;
+  --text-muted: #94a3b8;
+  --accent: var(--accent-dark);
+  --accent-secondary: var(--secondary-dark);
+}
+
+html[data-style="ocean-breeze"]:not(.dark) {
+  --bg: #eaf2fb;
+  --bg-gradient: radial-gradient(circle at 20% 0%, #f5f9ff 0%, #eaf2fb 55%, #dfeaf7 100%);
+  --shell: #f4f9ff;
+  --surface: #ffffff;
+  --surface-glass: rgba(255, 255, 255, 0.88);
+  --surface-elevated: #e3eef9;
+  --border: rgba(29, 78, 216, 0.11);
+  --text-primary: #0f172a;
+  --text-secondary: #334155;
+  --text-muted: #64748b;
+}
+
+html[data-style="rose-atelier"]:not(.dark) {
+  --bg: #faf0f3;
+  --bg-gradient: radial-gradient(circle at 20% 0%, #fff7f9 0%, #faf0f3 60%, #f3e4e9 100%);
+  --shell: #fff8fa;
+  --surface: #ffffff;
+  --surface-glass: rgba(255, 255, 255, 0.88);
+  --surface-elevated: #f5e6eb;
+  --border: rgba(190, 18, 60, 0.11);
+  --text-primary: #1f1218;
+  --text-secondary: #5c434d;
+  --text-muted: #826671;
+}
+
+html[data-style="monochrome-swiss"]:not(.dark) {
+  --bg: #f4f4f5;
+  --bg-gradient: linear-gradient(180deg, #fafafa 0%, #f0f0f2 100%);
+  --shell: #ffffff;
+  --surface: #ffffff;
+  --surface-glass: rgba(255, 255, 255, 0.94);
+  --surface-elevated: #ececef;
+  --border: rgba(24, 24, 27, 0.14);
+  --text-primary: #09090b;
+  --text-secondary: #3f3f46;
+  --text-muted: #71717a;
+}
+
 @theme inline {
   --font-sans: var(--font-ibm-plex-sans), var(--font-ibm-plex-arabic), system-ui, sans-serif;
   --font-arabic: var(--font-ibm-plex-arabic), var(--font-ibm-plex-sans), system-ui, sans-serif;

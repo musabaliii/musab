@@ -5,12 +5,14 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { formatDate, getCategoryLabel, type Lang } from "@/lib/i18n";
 import {
+  SITE_STYLES,
   THEME_PRESETS,
   type ContactMessage,
   type FontScalePreset,
   type PublicUser,
   type RadiusPreset,
   type SiteSettings,
+  type SiteStyleId,
   type StoredArticle,
   type TickerSpeed,
 } from "@/lib/types";
@@ -256,6 +258,23 @@ export function AdminDashboard({
       setArticles((prev) => prev.filter((a) => a.slug !== slug));
       router.refresh();
     }
+  };
+
+  const applySiteStyle = (styleId: SiteStyleId) => {
+    const st = SITE_STYLES.find((s) => s.id === styleId);
+    if (!st) return;
+    const next: SiteSettings = {
+      ...draftSettings,
+      siteStyle: st.id,
+      accentLight: st.accentLight,
+      accentDark: st.accentDark,
+      secondaryLight: st.secondaryLight,
+      secondaryDark: st.secondaryDark,
+      radiusPreset: st.radiusPreset,
+    };
+    setDraftSettings(next);
+    applySettings(next);
+    setStylesSaved(false);
   };
 
   const applyPreset = (presetId: SiteSettings["themePreset"]) => {
@@ -513,9 +532,69 @@ export function AdminDashboard({
           <div className="themed-card mt-8 space-y-6 bg-[var(--surface)] p-6 sm:p-8">
             <div>
               <h2 className="text-lg font-semibold text-[var(--text-primary)]">
-                {isAr ? "قوالب الألوان والستايلات" : "Color Themes"}
+                {isAr ? "ستايلات الموقع الكاملة (معاينة فورية)" : "Full Site Styles (Live Preview)"}
               </h2>
-              <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-5">
+              <p className="mt-1 text-xs text-[var(--text-secondary)]">
+                {isAr
+                  ? "اضغط على أي ستايل لتغيير خلفية الموقع وبطاقاته وألوانه فورًا، ثم اضغط حفظ وتشفير لتثبيته لجميع الزوار."
+                  : "Click any style to transform the background, cards, and palette live, then save to persist for all visitors."}
+              </p>
+              <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+                {SITE_STYLES.map((st) => {
+                  const active = (draftSettings.siteStyle ?? "porcelain") === st.id;
+                  return (
+                    <button
+                      key={st.id}
+                      type="button"
+                      onClick={() => applySiteStyle(st.id)}
+                      className={`group rounded-2xl border p-4 text-start transition-all ${
+                        active
+                          ? "border-[var(--accent)] ring-2 ring-[var(--accent)]/30"
+                          : "border-[var(--border)] hover:border-[var(--text-muted)]"
+                      }`}
+                    >
+                      <div
+                        className="flex h-16 items-center justify-between rounded-xl border border-black/10 p-3"
+                        style={{ backgroundColor: st.previewBg }}
+                      >
+                        <div
+                          className="h-9 w-2/3 rounded-lg border border-black/5 p-2 shadow-sm"
+                          style={{ backgroundColor: st.previewSurface }}
+                        >
+                          <div
+                            className="h-2 w-10 rounded-full"
+                            style={{ backgroundColor: st.previewAccent }}
+                          />
+                        </div>
+                        <span
+                          className="h-6 w-6 rounded-full shadow-sm"
+                          style={{ backgroundColor: st.previewAccent }}
+                        />
+                      </div>
+                      <div className="mt-3 flex items-center justify-between gap-2">
+                        <span className="text-sm font-semibold text-[var(--text-primary)]">
+                          {st.name[lang]}
+                        </span>
+                        {active && (
+                          <span className="rounded-full bg-[var(--accent)] px-2 py-0.5 text-[10px] font-semibold text-white">
+                            {isAr ? "مفعّل" : "Active"}
+                          </span>
+                        )}
+                      </div>
+                      <p className="mt-1 text-xs text-[var(--text-secondary)]">
+                        {st.description[lang]}
+                      </p>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+
+            <div className="border-t border-[var(--border)] pt-6">
+              <h3 className="text-sm font-semibold text-[var(--text-primary)]">
+                {isAr ? "أو تخصيص ألوان التمييز فقط" : "Or Customize Accent Colors"}
+              </h3>
+              <div className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-5">
                 {THEME_PRESETS.map((preset) => (
                   <button
                     key={preset.id}
@@ -527,10 +606,48 @@ export function AdminDashboard({
                         : "border-[var(--border)]"
                     }`}
                   >
-                    <span className="mx-auto block h-8 w-8 rounded-full" style={{ background: preset.swatch }} />
+                    <span className="mx-auto block h-7 w-7 rounded-full" style={{ background: preset.swatch }} />
                     <span className="mt-2 block text-xs font-medium">{preset.name[lang]}</span>
                   </button>
                 ))}
+              </div>
+              <div className="mt-4 grid gap-3 sm:grid-cols-4">
+                <label className="block text-xs text-[var(--text-secondary)]">
+                  <span className="mb-1 block">{isAr ? "التمييز (فاتح)" : "Accent Light"}</span>
+                  <input
+                    type="color"
+                    value={draftSettings.accentLight}
+                    onChange={(e) => updateDraft("accentLight", e.target.value)}
+                    className="h-9 w-full cursor-pointer rounded-xl border border-[var(--border)] bg-[var(--bg)] p-1"
+                  />
+                </label>
+                <label className="block text-xs text-[var(--text-secondary)]">
+                  <span className="mb-1 block">{isAr ? "التمييز (داكن)" : "Accent Dark"}</span>
+                  <input
+                    type="color"
+                    value={draftSettings.accentDark}
+                    onChange={(e) => updateDraft("accentDark", e.target.value)}
+                    className="h-9 w-full cursor-pointer rounded-xl border border-[var(--border)] bg-[var(--bg)] p-1"
+                  />
+                </label>
+                <label className="block text-xs text-[var(--text-secondary)]">
+                  <span className="mb-1 block">{isAr ? "الثانوي (فاتح)" : "Secondary Light"}</span>
+                  <input
+                    type="color"
+                    value={draftSettings.secondaryLight}
+                    onChange={(e) => updateDraft("secondaryLight", e.target.value)}
+                    className="h-9 w-full cursor-pointer rounded-xl border border-[var(--border)] bg-[var(--bg)] p-1"
+                  />
+                </label>
+                <label className="block text-xs text-[var(--text-secondary)]">
+                  <span className="mb-1 block">{isAr ? "الثانوي (داكن)" : "Secondary Dark"}</span>
+                  <input
+                    type="color"
+                    value={draftSettings.secondaryDark}
+                    onChange={(e) => updateDraft("secondaryDark", e.target.value)}
+                    className="h-9 w-full cursor-pointer rounded-xl border border-[var(--border)] bg-[var(--bg)] p-1"
+                  />
+                </label>
               </div>
             </div>
 

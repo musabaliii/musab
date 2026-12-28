@@ -210,6 +210,12 @@ export function AuthPanel({ lang }: { lang: Lang }) {
               <code className="mt-2 block rounded-lg bg-[var(--bg)] px-3 py-1.5 font-mono text-[11px]" dir="ltr">
                 {oauthEnv || `${oauthSetup.toUpperCase()}_CLIENT_ID`} &amp; {oauthSetup.toUpperCase()}_CLIENT_SECRET
               </code>
+              <p className="mt-2 text-[11px] text-[var(--text-secondary)]">
+                {isAr ? "رابط الإعادة (Redirect URI):" : "Redirect URI:"}
+              </p>
+              <code className="mt-1 block break-all rounded-lg bg-[var(--bg)] px-3 py-1.5 font-mono text-[11px]" dir="ltr">
+                https://x.musab74.men/api/auth/oauth/{oauthSetup}/callback
+              </code>
             </div>
           )}
 

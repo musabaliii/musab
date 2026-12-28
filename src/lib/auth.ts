@@ -143,3 +143,26 @@ export function validateAvatarUrl(raw: unknown): string | undefined {
   }
   return undefined;
 }
+
+export function getPublicOrigin(req: Request): string {
+  const envUrl = process.env.NEXT_PUBLIC_SITE_URL?.trim();
+  if (envUrl) return envUrl.replace(/\/+$/, "");
+  const forwardedHost = req.headers
+    .get("x-forwarded-host")
+    ?.split(",")[0]
+    ?.trim();
+  const host = forwardedHost || req.headers.get("host")?.trim();
+  const forwardedProto = req.headers
+    .get("x-forwarded-proto")
+    ?.split(",")[0]
+    ?.trim();
+  if (host && !host.startsWith("0.0.0.0")) {
+    const proto =
+      forwardedProto ||
+      (host.includes("localhost") || host.startsWith("127.0.0.1")
+        ? "http"
+        : "https");
+    return `${proto}://${host}`;
+  }
+  return "https://x.musab74.men";
+}

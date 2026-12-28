@@ -1,5 +1,6 @@
 import crypto from "crypto";
 import { NextResponse, type NextRequest } from "next/server";
+import { getPublicOrigin } from "@/lib/auth";
 
 type ProviderId = "google" | "microsoft" | "apple" | "github";
 
@@ -53,16 +54,18 @@ export async function GET(
   const clientSecret = process.env[config.envSecret]?.trim();
   const lang = req.nextUrl.searchParams.get("lang") === "en" ? "en" : "ar";
 
+  const origin = getPublicOrigin(req);
+
   if (!clientId || !clientSecret) {
     const backUrl = new URL(
       `/${lang}/auth?oauth_setup=${encodeURIComponent(provider)}&env=${encodeURIComponent(config.envId)}`,
-      req.nextUrl.origin
+      origin
     );
     return NextResponse.redirect(backUrl, 302);
   }
 
   const state = crypto.randomBytes(16).toString("hex");
-  const redirectUri = `${req.nextUrl.origin}/api/auth/oauth/${provider}/callback`;
+  const redirectUri = `${origin}/api/auth/oauth/${provider}/callback`;
   const authEndpoint = config.authUrl(clientId, redirectUri, state);
 
   const res = NextResponse.redirect(authEndpoint, 302);

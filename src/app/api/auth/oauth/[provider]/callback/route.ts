@@ -2,6 +2,7 @@ import crypto from "crypto";
 import { NextResponse, type NextRequest } from "next/server";
 import {
   createSessionToken,
+  getPublicOrigin,
   SESSION_COOKIE_NAME,
   SESSION_COOKIE_OPTIONS,
 } from "@/lib/auth";
@@ -177,14 +178,16 @@ export async function GET(
   const stateQuery = req.nextUrl.searchParams.get("state");
   const code = req.nextUrl.searchParams.get("code");
 
+  const origin = getPublicOrigin(req);
+
   if (!stateCookie || !stateQuery || stateCookie !== stateQuery || !code) {
     return NextResponse.redirect(
-      new URL(`/ar/auth?oauth_error=invalid_state`, req.nextUrl.origin),
+      new URL(`/ar/auth?oauth_error=invalid_state`, origin),
       302
     );
   }
 
-  const redirectUri = `${req.nextUrl.origin}/api/auth/oauth/${provider}/callback`;
+  const redirectUri = `${origin}/api/auth/oauth/${provider}/callback`;
 
   try {
     let profile: OAuthProfile | null = null;
@@ -196,14 +199,14 @@ export async function GET(
       profile = await exchangeMicrosoft(code, redirectUri);
     } else {
       return NextResponse.redirect(
-        new URL(`/ar/auth?oauth_setup=${encodeURIComponent(provider)}`, req.nextUrl.origin),
+        new URL(`/ar/auth?oauth_setup=${encodeURIComponent(provider)}`, origin),
         302
       );
     }
 
     if (!profile) {
       return NextResponse.redirect(
-        new URL(`/ar/auth?oauth_setup=${encodeURIComponent(provider)}`, req.nextUrl.origin),
+        new URL(`/ar/auth?oauth_setup=${encodeURIComponent(provider)}`, origin),
         302
       );
     }
@@ -245,7 +248,7 @@ export async function GET(
 
     const token = createSessionToken(user.id);
     const res = NextResponse.redirect(
-      new URL(`/ar/dashboard`, req.nextUrl.origin),
+      new URL(`/ar/dashboard`, origin),
       302
     );
     res.cookies.set(SESSION_COOKIE_NAME, token, SESSION_COOKIE_OPTIONS);
@@ -253,7 +256,7 @@ export async function GET(
     return res;
   } catch {
     return NextResponse.redirect(
-      new URL(`/ar/auth?oauth_error=exchange_failed`, req.nextUrl.origin),
+      new URL(`/ar/auth?oauth_error=exchange_failed`, origin),
       302
     );
   }

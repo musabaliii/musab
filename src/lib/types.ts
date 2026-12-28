@@ -87,7 +87,8 @@ export type LayoutMode =
   | "magazine-broadsheet"
   | "minimal-stream"
   | "bento-mosaic"
-  | "residia-architectural";
+  | "residia-architectural"
+  | "cartivelle-gallery";
 
 export type RadiusPreset = "sharp" | "rounded" | "soft";
 export type FontScalePreset = "compact" | "comfortable" | "spacious";
@@ -238,6 +239,15 @@ export const LAYOUT_MODES: LayoutModeOption[] = [
       en: "Luxury architectural editorial: full-bleed 3-tab hero, floating white spec cards & charcoal-amber bands",
     },
     suggestedStyle: "editorial-paper",
+  },
+  {
+    id: "cartivelle-gallery",
+    name: { ar: "معرض كارتيفيل (Cartivelle)", en: "Cartivelle Gallery" },
+    description: {
+      ar: "معرض إسكندنافي أبيض ناصع: شريط أزرق علوي، هيرو منقسم 50/50، أيقونات دائرية، وبطاقات استوديو بلمسة كوبالت",
+      en: "Scandinavian gallery storefront: cobalt top strip, 50/50 split hero, circular categories & studio cards",
+    },
+    suggestedStyle: "monochrome-swiss",
   },
 ];
 

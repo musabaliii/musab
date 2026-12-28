@@ -18,6 +18,7 @@ const VALID_LAYOUTS: LayoutMode[] = [
   "minimal-stream",
   "bento-mosaic",
   "residia-architectural",
+  "cartivelle-gallery",
 ];
 
 const VALID_STYLES: SiteStyleId[] = [

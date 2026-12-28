@@ -73,6 +73,133 @@ export function SiteHeader({
   const isActive = (href: string, exact: boolean) =>
     exact ? pathname === href : pathname.startsWith(href);
 
+  // ==================== LAYOUT 6: CARTIVELLE GALLERY NAVBAR ====================
+  if (layoutMode === "cartivelle-gallery") {
+    return (
+      <>
+        <header className="sticky top-0 z-40 border-b border-black/8 bg-white text-[#222321] dark:border-white/10 dark:bg-[#222321] dark:text-white">
+          {/* Top Electric Cobalt Announcement Strip */}
+          <div className="bg-[#173FD6] px-4 py-1.5 text-center text-[11px] font-semibold tracking-widest text-white uppercase">
+            {isAr
+              ? `${settings.siteName.ar} · ${settings.siteTagline.ar}`
+              : `${settings.siteName.en.toUpperCase()} · ${settings.siteTagline.en.toUpperCase()}`}
+          </div>
+
+          {/* 3-Zone White Gallery Navbar */}
+          <div className="mx-auto flex max-w-[1380px] items-center justify-between gap-4 px-4 py-3.5 sm:px-8">
+            {/* Left Primary Links */}
+            <nav className="hidden items-center gap-5 lg:flex">
+              {navLinks.map((link) => {
+                const active = isActive(link.href, link.exact);
+                return (
+                  <Link
+                    key={link.href}
+                    href={link.href}
+                    className={`text-xs font-medium tracking-wide transition-colors ${
+                      active
+                        ? "text-[#173FD6] underline underline-offset-4 dark:text-white"
+                        : "text-[#222321]/75 hover:text-[#222321] dark:text-white/75 dark:hover:text-white"
+                    }`}
+                  >
+                    {link.label}
+                  </Link>
+                );
+              })}
+            </nav>
+
+            {/* Center Geometric Uppercase Wordmark */}
+            <Link
+              href={`/${lang}`}
+              className="text-xl font-bold tracking-[0.18em] text-[#222321] uppercase dark:text-white sm:text-2xl"
+            >
+              {settings.siteName[lang]}
+            </Link>
+
+            {/* Right Utility Icons + Cobalt Badge */}
+            <div className="flex items-center gap-2.5">
+              <Link
+                href={switchedHref}
+                className="hidden rounded-full border border-black/12 px-3 py-1 text-[11px] font-semibold text-[#222321] hover:border-[#222321] dark:border-white/20 dark:text-white sm:inline-flex"
+              >
+                {otherLang.toUpperCase()}
+              </Link>
+              <span className="hidden h-4 w-px bg-black/12 dark:bg-white/15 sm:inline-block" />
+              <Link
+                href={`/${lang}/articles?saved=1`}
+                aria-label={dict.nav.saved}
+                className="relative flex h-8 w-8 items-center justify-center rounded-full hover:bg-[#F6F6F6] dark:hover:bg-white/10"
+              >
+                <BookmarkIcon className="h-4 w-4" />
+                <span className="absolute -top-0.5 -end-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-[#173FD6] px-1 text-[9px] font-bold text-white">
+                  {savedSlugs.length}
+                </span>
+              </Link>
+              <button
+                type="button"
+                onClick={() => setSearchOpen(true)}
+                aria-label={dict.nav.search}
+                className="flex h-8 w-8 items-center justify-center rounded-full hover:bg-[#F6F6F6] dark:hover:bg-white/10"
+              >
+                <SearchIcon className="h-4 w-4" />
+              </button>
+              <button
+                type="button"
+                onClick={toggleTheme}
+                aria-label={theme === "dark" ? dict.nav.lightMode : dict.nav.darkMode}
+                className="flex h-8 w-8 items-center justify-center rounded-full hover:bg-[#F6F6F6] dark:hover:bg-white/10"
+              >
+                {theme === "dark" ? <SunIcon className="h-4 w-4" /> : <MoonIcon className="h-4 w-4" />}
+              </button>
+              {user ? (
+                <Link href={`/${lang}/dashboard`} className="flex items-center">
+                  <Avatar avatarUrl={user.avatarUrl} initials={user.initials} accent={user.accent} alt={user.name[lang]} className="h-7 w-7 text-[10px]" />
+                </Link>
+              ) : (
+                <Link
+                  href={`/${lang}/auth`}
+                  aria-label={isAr ? "دخول" : "Account"}
+                  className="flex h-8 w-8 items-center justify-center rounded-full hover:bg-[#F6F6F6] dark:hover:bg-white/10"
+                >
+                  <UserIcon className="h-4 w-4" />
+                </Link>
+              )}
+              <button
+                type="button"
+                onClick={() => setMenuOpen((prev) => !prev)}
+                aria-label={menuOpen ? dict.nav.closeMenu : dict.nav.openMenu}
+                className="flex h-8 w-8 items-center justify-center rounded-full hover:bg-[#F6F6F6] lg:hidden"
+              >
+                {menuOpen ? <CloseIcon className="h-4 w-4" /> : <MenuIcon className="h-4 w-4" />}
+              </button>
+            </div>
+          </div>
+
+          {menuOpen && (
+            <div className="border-t border-black/8 bg-white px-4 py-3 dark:border-white/10 dark:bg-[#222321] lg:hidden">
+              <nav className="flex flex-col gap-1">
+                {navLinks.map((link) => (
+                  <Link
+                    key={link.href}
+                    href={link.href}
+                    className={`rounded-full px-4 py-2 text-xs font-medium ${
+                      isActive(link.href, link.exact)
+                        ? "bg-[#222321] text-white dark:bg-white dark:text-[#222321]"
+                        : "text-[#222321]/80 hover:bg-[#F6F6F6] dark:text-white/80"
+                    }`}
+                  >
+                    {link.label}
+                  </Link>
+                ))}
+              </nav>
+            </div>
+          )}
+        </header>
+
+        <SearchModal lang={lang} articles={articles} open={searchOpen} onClose={() => setSearchOpen(false)} />
+      </>
+    );
+  }
+
   // ==================== LAYOUT 5: RESIDIA ARCHITECTURAL FLOATING BAR ====================
   if (layoutMode === "residia-architectural") {
     return (

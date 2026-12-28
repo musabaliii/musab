@@ -635,6 +635,27 @@ export function AdminDashboard({
                             </div>
                           </div>
                         )}
+                        {lay.id === "cartivelle-gallery" && (
+                          <div className="flex h-full flex-col gap-1 bg-white p-0.5">
+                            <div className="h-1.5 w-full rounded-sm bg-[#173FD6]" />
+                            <div className="grid h-6 grid-cols-2 gap-0.5">
+                              <div className="bg-[#222321]/75" />
+                              <div className="bg-[#3F4042]/75" />
+                            </div>
+                            <div className="flex justify-center gap-1 py-0.5">
+                              <div className="h-2.5 w-2.5 rounded-full bg-[#F6F6F6] border border-black/10" />
+                              <div className="h-2.5 w-2.5 rounded-full bg-[#F6F6F6] border border-black/10" />
+                              <div className="h-2.5 w-2.5 rounded-full bg-[#F6F6F6] border border-black/10" />
+                              <div className="h-2.5 w-2.5 rounded-full bg-[#F6F6F6] border border-black/10" />
+                            </div>
+                            <div className="grid flex-1 grid-cols-4 gap-0.5">
+                              <div className="rounded-sm bg-[#F6F6F6]" />
+                              <div className="rounded-sm bg-[#F6F6F6]" />
+                              <div className="rounded-sm bg-[#F6F6F6]" />
+                              <div className="rounded-sm bg-[#F6F6F6]" />
+                            </div>
+                          </div>
+                        )}
                       </div>
 
                       <div className="flex items-center justify-between gap-2">
